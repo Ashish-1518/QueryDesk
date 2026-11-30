@@ -1,18 +1,20 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>QueryDesk — Legal Document Intelligence</title>
-  <meta name="description" content="Upload contracts, ask questions, and get cited answers instantly. Connect with top Indian lawyers when you need expert counsel." />
+  <meta name="description"
+    content="Upload contracts, ask questions, and get cited answers instantly. Connect with top Indian lawyers when you need expert counsel." />
 
   <!-- PWA / iOS Web App -->
-  <link rel="manifest" href="/manifest.json" />
+  <link rel="manifest" href="/icon.png" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="QueryDesk" />
   <meta name="theme-color" content="#1A6B5A" />
-  <link rel="apple-touch-icon" href="https://cdn-icons-png.flaticon.com/512/3330/3330422.png" />
+  <link rel="apple-touch-icon" href="/icon.png">
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -24,7 +26,9 @@
     /* ============================================================
        RESET
     ============================================================ */
-    *, *::before, *::after {
+    *,
+    *::before,
+    *::after {
       box-sizing: border-box;
       margin: 0;
       padding: 0;
@@ -51,6 +55,7 @@
       color: #1A6B5A;
       text-decoration: none;
     }
+
     a:hover {
       text-decoration: underline;
     }
@@ -104,13 +109,23 @@
       text-decoration: none;
       flex-shrink: 0;
     }
+
     .logo:hover {
       text-decoration: none;
     }
 
     /* Nav right states */
-    #nav-guest { display: flex; align-items: center; gap: 12px; }
-    #nav-user  { display: none;  align-items: center; gap: 12px; }
+    #nav-guest {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    #nav-user {
+      display: none;
+      align-items: center;
+      gap: 12px;
+    }
 
     /* Sign-in button — professional outlined */
     .btn-signin {
@@ -131,6 +146,7 @@
       transition: background 0.15s ease, box-shadow 0.15s ease;
       white-space: nowrap;
     }
+
     .btn-signin:hover {
       background: #F0F7F5;
       box-shadow: 0 2px 4px rgba(0, 0, 0, 0.10);
@@ -152,11 +168,13 @@
       justify-content: center;
       flex-shrink: 0;
     }
+
     #nav-user-name {
       font-size: 0.875rem;
       color: #5A5A5A;
       font-weight: 500;
     }
+
     .btn-dashboard {
       display: inline-flex;
       align-items: center;
@@ -173,6 +191,7 @@
       text-decoration: none;
       transition: background 0.15s ease;
     }
+
     .btn-dashboard:hover {
       background: #145249;
       text-decoration: none;
@@ -209,6 +228,7 @@
       color: #1A6B5A;
       margin-bottom: 20px;
     }
+
     .hero-eyebrow-line {
       display: inline-block;
       width: 20px;
@@ -256,6 +276,7 @@
       box-shadow: 0 4px 12px rgba(26, 107, 90, 0.2);
       transition: transform 0.2s ease, background 0.15s ease, box-shadow 0.2s ease;
     }
+
     .btn-cta:hover {
       background: #145249;
       transform: scale(1.02);
@@ -309,9 +330,17 @@
     }
 
     @keyframes float {
-      0% { transform: translateY(0px); }
-      50% { transform: translateY(-10px); }
-      100% { transform: translateY(0px); }
+      0% {
+        transform: translateY(0px);
+      }
+
+      50% {
+        transform: translateY(-10px);
+      }
+
+      100% {
+        transform: translateY(0px);
+      }
     }
 
     .mock-doc {
@@ -361,11 +390,26 @@
       border-radius: 20px;
       margin: 7px 0;
     }
-    .mock-line.w-full { width: 100%; }
-    .mock-line.w-90   { width: 90%; }
-    .mock-line.w-80   { width: 80%; }
-    .mock-line.w-65   { width: 65%; }
-    .mock-line.w-50   { width: 50%; }
+
+    .mock-line.w-full {
+      width: 100%;
+    }
+
+    .mock-line.w-90 {
+      width: 90%;
+    }
+
+    .mock-line.w-80 {
+      width: 80%;
+    }
+
+    .mock-line.w-65 {
+      width: 65%;
+    }
+
+    .mock-line.w-50 {
+      width: 50%;
+    }
 
     .mock-connector {
       display: flex;
@@ -374,11 +418,13 @@
       width: 100%;
       padding: 0 4px;
     }
+
     .mock-connector-line {
       flex: 1;
       height: 1px;
       background: #DDD9D2;
     }
+
     .mock-connector-label {
       font-size: 0.6875rem;
       font-weight: 600;
@@ -529,8 +575,14 @@
     .step {
       padding: 0 16px;
     }
-    .step:first-child { padding-left: 0; }
-    .step:last-child  { padding-right: 0; }
+
+    .step:first-child {
+      padding-left: 0;
+    }
+
+    .step:last-child {
+      padding-right: 0;
+    }
 
     .step-number {
       width: 36px;
@@ -624,6 +676,7 @@
        RESPONSIVE — 768px breakpoint
     ============================================================ */
     @media (max-width: 768px) {
+
       /* Hero */
       #hero {
         padding: 64px 0;
@@ -702,6 +755,7 @@
         font-size: 0.875rem;
       }
     }
+
     /* ============================================================
        SCROLL REVEAL
     ============================================================ */
@@ -711,7 +765,7 @@
       opacity: 0;
       transform: translateY(30px);
       transition: opacity 0.8s ease,
-                  transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+        transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
     }
 
     /* Hero visual scales in rather than slides up */
@@ -719,7 +773,7 @@
       opacity: 0;
       transform: scale(0.95) translateY(16px);
       transition: opacity 0.8s ease,
-                  transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+        transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
     }
 
     /* Active (visible) states */
@@ -727,25 +781,39 @@
       opacity: 1;
       transform: translateY(0);
     }
+
     .reveal-scale.active {
       opacity: 1;
       transform: scale(1) translateY(0);
     }
 
     /* Stagger delays for grids */
-    .delay-1 { transition-delay: 0.10s; }
-    .delay-2 { transition-delay: 0.20s; }
-    .delay-3 { transition-delay: 0.30s; }
-    .delay-4 { transition-delay: 0.40s; }
+    .delay-1 {
+      transition-delay: 0.10s;
+    }
+
+    .delay-2 {
+      transition-delay: 0.20s;
+    }
+
+    .delay-3 {
+      transition-delay: 0.30s;
+    }
+
+    .delay-4 {
+      transition-delay: 0.40s;
+    }
 
     /* Respect reduced-motion preference */
     @media (prefers-reduced-motion: reduce) {
+
       .reveal,
       .reveal-scale {
         opacity: 1;
         transform: none;
         transition: none;
       }
+
       .mockup-float-container {
         animation: none;
       }
@@ -806,28 +874,31 @@
     }
   </style>
 </head>
+
 <body>
 
-<!-- ============================================================
+  <!-- ============================================================
      BACKGROUND CANVAS — fixed behind everything, pointer-events:none
      Dot grid + two lerp-driven blobs that follow the cursor.
 ============================================================ -->
-<div id="bg-canvas" aria-hidden="true">
-  <div id="bg-dots"></div>
-  <div class="bg-blob blob-1"></div>
-  <div class="bg-blob blob-2"></div>
-</div>
+  <div id="bg-canvas" aria-hidden="true">
+    <div id="bg-dots"></div>
+    <div class="bg-blob blob-1"></div>
+    <div class="bg-blob blob-2"></div>
+  </div>
 
-<!-- ============================================================
+  <!-- ============================================================
      NAVBAR
 ============================================================ -->
-<nav id="navbar">
-  <div class="container">
+  <nav id="navbar">
+    <div class="container">
 
       <!-- Logo -->
       <a href="/" class="logo" aria-label="QueryDesk home">
-        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 256 256" fill="none" aria-hidden="true">
-          <path fill="#1A6B5A" d="M239.95 158.84 196 65.52V40a12 12 0 0 0-24 0v7.43l-32-14.22-32 14.22V40a12 12 0 0 0-24 0v25.52L40.05 158.84A12 12 0 0 0 40 161a52 52 0 0 0 104 0 12 12 0 0 0-.05-2.16L102.4 76l25.6-11.37L153.6 76l-41.55 82.84A12 12 0 0 0 112 161a52 52 0 0 0 104 0 12 12 0 0 0-.05-2.16ZM68 189a28 28 0 0 1-27.44-22h54.88A28 28 0 0 1 68 189Zm0-46-18.4 0L68 106.52 86.4 143ZM188 189a28 28 0 0 1-27.44-22h54.88A28 28 0 0 1 188 189Zm-18.4-46L188 106.52 206.4 143Z"/>
+        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 256 256" fill="none"
+          aria-hidden="true">
+          <path fill="#1A6B5A"
+            d="M239.95 158.84 196 65.52V40a12 12 0 0 0-24 0v7.43l-32-14.22-32 14.22V40a12 12 0 0 0-24 0v25.52L40.05 158.84A12 12 0 0 0 40 161a52 52 0 0 0 104 0 12 12 0 0 0-.05-2.16L102.4 76l25.6-11.37L153.6 76l-41.55 82.84A12 12 0 0 0 112 161a52 52 0 0 0 104 0 12 12 0 0 0-.05-2.16ZM68 189a28 28 0 0 1-27.44-22h54.88A28 28 0 0 1 68 189Zm0-46-18.4 0L68 106.52 86.4 143ZM188 189a28 28 0 0 1-27.44-22h54.88A28 28 0 0 1 188 189Zm-18.4-46L188 106.52 206.4 143Z" />
         </svg>
         QueryDesk
       </a>
@@ -837,10 +908,14 @@
         <a href="/auth/google/login" class="btn-signin">
           <!-- Google "G" icon -->
           <svg width="16" height="16" viewBox="0 0 48 48" aria-hidden="true" focusable="false">
-            <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>
-            <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/>
-            <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/>
-            <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.18 1.48-4.97 2.31-8.16 2.31-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/>
+            <path fill="#EA4335"
+              d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z" />
+            <path fill="#4285F4"
+              d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z" />
+            <path fill="#FBBC05"
+              d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z" />
+            <path fill="#34A853"
+              d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.18 1.48-4.97 2.31-8.16 2.31-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z" />
           </svg>
           Sign in with Google
         </a>
@@ -853,364 +928,376 @@
         <a href="/app" class="btn-dashboard">Go to Dashboard</a>
       </div>
 
-  </div>
-</nav>
+    </div>
+  </nav>
 
-<!-- ============================================================
+  <!-- ============================================================
      HERO
 ============================================================ -->
-<section id="hero">
-  <div class="container">
-    <div class="hero-grid">
+  <section id="hero">
+    <div class="container">
+      <div class="hero-grid">
 
-      <!-- Left: copy + CTA -->
-      <div class="hero-left">
-        <p class="hero-eyebrow reveal">
-          <span class="hero-eyebrow-line" aria-hidden="true"></span>
-          AI-powered legal tools
-        </p>
+        <!-- Left: copy + CTA -->
+        <div class="hero-left">
+          <p class="hero-eyebrow reveal">
+            <span class="hero-eyebrow-line" aria-hidden="true"></span>
+            AI-powered legal tools
+          </p>
 
-        <h1 class="hero-headline reveal delay-1">
-          Instant legal clarity.<br>
-          <em>Powered by AI.</em>
-        </h1>
+          <h1 class="hero-headline reveal delay-1">
+            Instant legal clarity.<br>
+            <em>Powered by AI.</em>
+          </h1>
 
-        <p class="hero-sub reveal delay-2">
-          Upload contracts, ask questions, and get cited answers instantly.
-          Connect with top Indian lawyers when you need expert counsel.
-        </p>
+          <p class="hero-sub reveal delay-2">
+            Upload contracts, ask questions, and get cited answers instantly.
+            Connect with top Indian lawyers when you need expert counsel.
+          </p>
 
-        <div class="hero-cta-wrap reveal delay-3">
-          <a href="/auth/google/login" class="btn-cta">
-            Get Started
-            <!-- Right arrow icon (SVG, no emoji) -->
-            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 256 256" aria-hidden="true" focusable="false">
-              <path fill="currentColor" d="M221.66 133.66l-72 72a8 8 0 0 1-11.32-11.32L204.69 136H40a8 8 0 0 1 0-16h164.69l-66.35-58.34a8 8 0 0 1 11.32-11.32l72 72a8 8 0 0 1 0 11.32Z"/>
-            </svg>
-          </a>
-          <span class="hero-note">Free to try. No credit card required.</span>
-        </div>
-      </div>
-
-      <!-- Right: CSS illustration with glowing backdrop and floating mockup -->
-      <div class="hero-visual reveal-scale delay-2" aria-hidden="true">
-        <!-- Soft blurred teal glow -->
-        <div class="hero-glow"></div>
-
-        <!-- Floating mockup container -->
-        <div class="mockup-float-container">
-          <!-- Document card -->
-          <div class="mock-doc">
-            <div class="mock-doc-header">
-              <div class="mock-doc-icon">
-                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 256 256" fill="none" aria-hidden="true">
-                  <path fill="#1A6B5A" d="M213.66 82.34l-56-56A8 8 0 0 0 152 24H56a16 16 0 0 0-16 16v176a16 16 0 0 0 16 16h144a16 16 0 0 0 16-16V88a8 8 0 0 0-2.34-5.66ZM160 51.31 188.69 80H160ZM200 216H56V40h88v48a8 8 0 0 0 8 8h48v120Zm-32-80a8 8 0 0 1-8 8H96a8 8 0 0 1 0-16h64a8 8 0 0 1 8 8Zm0 32a8 8 0 0 1-8 8H96a8 8 0 0 1 0-16h64a8 8 0 0 1 8 8Z"/>
-                </svg>
-              </div>
-              <div>
-                <div class="mock-doc-name">NDA_Agreement_2024.pdf</div>
-                <div class="mock-doc-meta">28 pages &middot; 142 KB</div>
-              </div>
-            </div>
-            <div class="mock-line w-full"></div>
-            <div class="mock-line w-90"></div>
-            <div class="mock-line w-80"></div>
-            <div class="mock-line w-65"></div>
-            <div class="mock-line w-full"></div>
-            <div class="mock-line w-50"></div>
-          </div>
-
-          <!-- Connector -->
-          <div class="mock-connector">
-            <div class="mock-connector-line"></div>
-            <span class="mock-connector-label">AI Analysis</span>
-            <div class="mock-connector-line"></div>
-          </div>
-
-          <!-- Answer bubble -->
-          <div class="mock-answer">
-            <div class="mock-answer-label">Answer</div>
-            <div class="mock-answer-text">
-              Clause 4.2 states the Receiving Party shall not disclose Confidential Information for a period of 3 years from the Effective Date.
-            </div>
-            <div class="mock-citation">
-              <div class="mock-citation-dot"></div>
-              NDA_Agreement_2024.pdf &middot; p.4 &middot; score 0.9312
-            </div>
+          <div class="hero-cta-wrap reveal delay-3">
+            <a href="/auth/google/login" class="btn-cta">
+              Get Started
+              <!-- Right arrow icon (SVG, no emoji) -->
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 256 256" aria-hidden="true"
+                focusable="false">
+                <path fill="currentColor"
+                  d="M221.66 133.66l-72 72a8 8 0 0 1-11.32-11.32L204.69 136H40a8 8 0 0 1 0-16h164.69l-66.35-58.34a8 8 0 0 1 11.32-11.32l72 72a8 8 0 0 1 0 11.32Z" />
+              </svg>
+            </a>
+            <span class="hero-note">Free to try. No credit card required.</span>
           </div>
         </div>
 
-      </div>
+        <!-- Right: CSS illustration with glowing backdrop and floating mockup -->
+        <div class="hero-visual reveal-scale delay-2" aria-hidden="true">
+          <!-- Soft blurred teal glow -->
+          <div class="hero-glow"></div>
 
+          <!-- Floating mockup container -->
+          <div class="mockup-float-container">
+            <!-- Document card -->
+            <div class="mock-doc">
+              <div class="mock-doc-header">
+                <div class="mock-doc-icon">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 256 256" fill="none"
+                    aria-hidden="true">
+                    <path fill="#1A6B5A"
+                      d="M213.66 82.34l-56-56A8 8 0 0 0 152 24H56a16 16 0 0 0-16 16v176a16 16 0 0 0 16 16h144a16 16 0 0 0 16-16V88a8 8 0 0 0-2.34-5.66ZM160 51.31 188.69 80H160ZM200 216H56V40h88v48a8 8 0 0 0 8 8h48v120Zm-32-80a8 8 0 0 1-8 8H96a8 8 0 0 1 0-16h64a8 8 0 0 1 8 8Zm0 32a8 8 0 0 1-8 8H96a8 8 0 0 1 0-16h64a8 8 0 0 1 8 8Z" />
+                  </svg>
+                </div>
+                <div>
+                  <div class="mock-doc-name">NDA_Agreement_2024.pdf</div>
+                  <div class="mock-doc-meta">28 pages &middot; 142 KB</div>
+                </div>
+              </div>
+              <div class="mock-line w-full"></div>
+              <div class="mock-line w-90"></div>
+              <div class="mock-line w-80"></div>
+              <div class="mock-line w-65"></div>
+              <div class="mock-line w-full"></div>
+              <div class="mock-line w-50"></div>
+            </div>
+
+            <!-- Connector -->
+            <div class="mock-connector">
+              <div class="mock-connector-line"></div>
+              <span class="mock-connector-label">AI Analysis</span>
+              <div class="mock-connector-line"></div>
+            </div>
+
+            <!-- Answer bubble -->
+            <div class="mock-answer">
+              <div class="mock-answer-label">Answer</div>
+              <div class="mock-answer-text">
+                Clause 4.2 states the Receiving Party shall not disclose Confidential Information for a period of 3
+                years from the Effective Date.
+              </div>
+              <div class="mock-citation">
+                <div class="mock-citation-dot"></div>
+                NDA_Agreement_2024.pdf &middot; p.4 &middot; score 0.9312
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+      </div>
     </div>
-  </div>
-</section>
+  </section>
 
-<!-- ============================================================
+  <!-- ============================================================
      FEATURES
 ============================================================ -->
-<section id="features">
-  <div class="container">
-    <p class="section-eyebrow reveal">What QueryDesk does</p>
-    <h2 class="section-heading reveal delay-1">Every tool you need. Nothing you don't.</h2>
+  <section id="features">
+    <div class="container">
+      <p class="section-eyebrow reveal">What QueryDesk does</p>
+      <h2 class="section-heading reveal delay-1">Every tool you need. Nothing you don't.</h2>
 
-    <div class="features-grid">
+      <div class="features-grid">
 
-      <div class="feature-card reveal delay-1">
-        <div class="feature-icon">
-          <i class="ph ph-file-text" aria-hidden="true"></i>
+        <div class="feature-card reveal delay-1">
+          <div class="feature-icon">
+            <i class="ph ph-file-text" aria-hidden="true"></i>
+          </div>
+          <h3 class="feature-title">Document Intelligence</h3>
+          <p class="feature-desc">
+            Upload PDF or DOCX legal contracts. Our AI parses, chunks, and
+            indexes every clause so you can ask precise questions and receive
+            answers with inline source citations.
+          </p>
         </div>
-        <h3 class="feature-title">Document Intelligence</h3>
-        <p class="feature-desc">
-          Upload PDF or DOCX legal contracts. Our AI parses, chunks, and
-          indexes every clause so you can ask precise questions and receive
-          answers with inline source citations.
-        </p>
-      </div>
 
-      <div class="feature-card reveal delay-2">
-        <div class="feature-icon">
-          <i class="ph ph-scales" aria-hidden="true"></i>
+        <div class="feature-card reveal delay-2">
+          <div class="feature-icon">
+            <i class="ph ph-scales" aria-hidden="true"></i>
+          </div>
+          <h3 class="feature-title">Real-time Lawyer Matching</h3>
+          <p class="feature-desc">
+            Search for verified lawyers by city and practice area &mdash; Civil,
+            Corporate, Family, Tax, and more. View experience, ratings, and
+            direct profile links without leaving the platform.
+          </p>
         </div>
-        <h3 class="feature-title">Real-time Lawyer Matching</h3>
-        <p class="feature-desc">
-          Search for verified lawyers by city and practice area &mdash; Civil,
-          Corporate, Family, Tax, and more. View experience, ratings, and
-          direct profile links without leaving the platform.
-        </p>
-      </div>
 
-      <div class="feature-card reveal delay-3">
-        <div class="feature-icon">
-          <i class="ph ph-lock-simple" aria-hidden="true"></i>
+        <div class="feature-card reveal delay-3">
+          <div class="feature-icon">
+            <i class="ph ph-lock-simple" aria-hidden="true"></i>
+          </div>
+          <h3 class="feature-title">Secure and Private</h3>
+          <p class="feature-desc">
+            Every document is stored in an isolated, per-user vector index.
+            Your contracts are never visible to other users, and your session
+            is protected by signed, tamper-proof cookies.
+          </p>
         </div>
-        <h3 class="feature-title">Secure and Private</h3>
-        <p class="feature-desc">
-          Every document is stored in an isolated, per-user vector index.
-          Your contracts are never visible to other users, and your session
-          is protected by signed, tamper-proof cookies.
-        </p>
-      </div>
 
+      </div>
     </div>
-  </div>
-</section>
+  </section>
 
-<!-- ============================================================
+  <!-- ============================================================
      HOW IT WORKS
 ============================================================ -->
-<section id="how-it-works">
-  <div class="container">
-    <p class="section-eyebrow reveal">Getting started</p>
-    <h2 class="section-heading reveal delay-1">Three steps to legal clarity.</h2>
+  <section id="how-it-works">
+    <div class="container">
+      <p class="section-eyebrow reveal">Getting started</p>
+      <h2 class="section-heading reveal delay-1">Three steps to legal clarity.</h2>
 
-    <div class="steps-grid">
+      <div class="steps-grid">
 
-      <div class="step reveal delay-1">
-        <div class="step-number">1</div>
-        <h3 class="step-title">Upload a Document</h3>
-        <p class="step-desc">
-          Sign in and upload a PDF or DOCX contract. The system parses
-          and indexes every clause automatically in seconds.
-        </p>
+        <div class="step reveal delay-1">
+          <div class="step-number">1</div>
+          <h3 class="step-title">Upload a Document</h3>
+          <p class="step-desc">
+            Sign in and upload a PDF or DOCX contract. The system parses
+            and indexes every clause automatically in seconds.
+          </p>
+        </div>
+
+        <div class="step-arrow" aria-hidden="true">
+          <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 256 256">
+            <path fill="#DDD9D2"
+              d="M221.66 133.66l-72 72a8 8 0 0 1-11.32-11.32L204.69 136H40a8 8 0 0 1 0-16h164.69l-66.35-58.34a8 8 0 0 1 11.32-11.32l72 72a8 8 0 0 1 0 11.32Z" />
+          </svg>
+        </div>
+
+        <div class="step reveal delay-2">
+          <div class="step-number">2</div>
+          <h3 class="step-title">Ask a Question</h3>
+          <p class="step-desc">
+            Type a natural-language question. The AI retrieves the most
+            relevant clauses and generates a precise, cited answer.
+          </p>
+        </div>
+
+        <div class="step-arrow" aria-hidden="true">
+          <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 256 256">
+            <path fill="#DDD9D2"
+              d="M221.66 133.66l-72 72a8 8 0 0 1-11.32-11.32L204.69 136H40a8 8 0 0 1 0-16h164.69l-66.35-58.34a8 8 0 0 1 11.32-11.32l72 72a8 8 0 0 1 0 11.32Z" />
+          </svg>
+        </div>
+
+        <div class="step reveal delay-3">
+          <div class="step-number">3</div>
+          <h3 class="step-title">Find Expert Counsel</h3>
+          <p class="step-desc">
+            Need a human expert? Search for verified lawyers by city and
+            practice area and connect directly through their profiles.
+          </p>
+        </div>
+
       </div>
-
-      <div class="step-arrow" aria-hidden="true">
-        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 256 256">
-          <path fill="#DDD9D2" d="M221.66 133.66l-72 72a8 8 0 0 1-11.32-11.32L204.69 136H40a8 8 0 0 1 0-16h164.69l-66.35-58.34a8 8 0 0 1 11.32-11.32l72 72a8 8 0 0 1 0 11.32Z"/>
-        </svg>
-      </div>
-
-      <div class="step reveal delay-2">
-        <div class="step-number">2</div>
-        <h3 class="step-title">Ask a Question</h3>
-        <p class="step-desc">
-          Type a natural-language question. The AI retrieves the most
-          relevant clauses and generates a precise, cited answer.
-        </p>
-      </div>
-
-      <div class="step-arrow" aria-hidden="true">
-        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 256 256">
-          <path fill="#DDD9D2" d="M221.66 133.66l-72 72a8 8 0 0 1-11.32-11.32L204.69 136H40a8 8 0 0 1 0-16h164.69l-66.35-58.34a8 8 0 0 1 11.32-11.32l72 72a8 8 0 0 1 0 11.32Z"/>
-        </svg>
-      </div>
-
-      <div class="step reveal delay-3">
-        <div class="step-number">3</div>
-        <h3 class="step-title">Find Expert Counsel</h3>
-        <p class="step-desc">
-          Need a human expert? Search for verified lawyers by city and
-          practice area and connect directly through their profiles.
-        </p>
-      </div>
-
     </div>
-  </div>
-</section>
+  </section>
 
-<!-- ============================================================
+  <!-- ============================================================
      CTA BAND
 ============================================================ -->
-<section id="cta-band">
-  <div class="container">
-    <div class="cta-band-inner reveal">
-      <h2 class="cta-band-heading">
-        Ready to understand your contracts <em>instantly</em>?
-      </h2>
-      <a href="/auth/google/login" class="btn-cta">
-        Get Started Free
-        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 256 256" aria-hidden="true" focusable="false">
-          <path fill="currentColor" d="M221.66 133.66l-72 72a8 8 0 0 1-11.32-11.32L204.69 136H40a8 8 0 0 1 0-16h164.69l-66.35-58.34a8 8 0 0 1 11.32-11.32l72 72a8 8 0 0 1 0 11.32Z"/>
-        </svg>
-      </a>
+  <section id="cta-band">
+    <div class="container">
+      <div class="cta-band-inner reveal">
+        <h2 class="cta-band-heading">
+          Ready to understand your contracts <em>instantly</em>?
+        </h2>
+        <a href="/auth/google/login" class="btn-cta">
+          Get Started Free
+          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 256 256" aria-hidden="true"
+            focusable="false">
+            <path fill="currentColor"
+              d="M221.66 133.66l-72 72a8 8 0 0 1-11.32-11.32L204.69 136H40a8 8 0 0 1 0-16h164.69l-66.35-58.34a8 8 0 0 1 11.32-11.32l72 72a8 8 0 0 1 0 11.32Z" />
+          </svg>
+        </a>
+      </div>
     </div>
-  </div>
-</section>
+  </section>
 
-<!-- ============================================================
+  <!-- ============================================================
      FOOTER
 ============================================================ -->
-<footer id="footer">
-  <div class="container">
-    <div class="footer-inner">
-      <a href="/" class="logo" style="font-size: 0.9375rem;" aria-label="QueryDesk">
-        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 256 256" fill="none" aria-hidden="true">
-          <path fill="#1A6B5A" d="M239.95 158.84 196 65.52V40a12 12 0 0 0-24 0v7.43l-32-14.22-32 14.22V40a12 12 0 0 0-24 0v25.52L40.05 158.84A12 12 0 0 0 40 161a52 52 0 0 0 104 0 12 12 0 0 0-.05-2.16L102.4 76l25.6-11.37L153.6 76l-41.55 82.84A12 12 0 0 0 112 161a52 52 0 0 0 104 0 12 12 0 0 0-.05-2.16ZM68 189a28 28 0 0 1-27.44-22h54.88A28 28 0 0 1 68 189Zm0-46-18.4 0L68 106.52 86.4 143ZM188 189a28 28 0 0 1-27.44-22h54.88A28 28 0 0 1 188 189Zm-18.4-46L188 106.52 206.4 143Z"/>
-        </svg>
-        QueryDesk
-      </a>
-      <span class="footer-copy">&copy; 2026 QueryDesk. All rights reserved.</span>
+  <footer id="footer">
+    <div class="container">
+      <div class="footer-inner">
+        <a href="/" class="logo" style="font-size: 0.9375rem;" aria-label="QueryDesk">
+          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 256 256" fill="none"
+            aria-hidden="true">
+            <path fill="#1A6B5A"
+              d="M239.95 158.84 196 65.52V40a12 12 0 0 0-24 0v7.43l-32-14.22-32 14.22V40a12 12 0 0 0-24 0v25.52L40.05 158.84A12 12 0 0 0 40 161a52 52 0 0 0 104 0 12 12 0 0 0-.05-2.16L102.4 76l25.6-11.37L153.6 76l-41.55 82.84A12 12 0 0 0 112 161a52 52 0 0 0 104 0 12 12 0 0 0-.05-2.16ZM68 189a28 28 0 0 1-27.44-22h54.88A28 28 0 0 1 68 189Zm0-46-18.4 0L68 106.52 86.4 143ZM188 189a28 28 0 0 1-27.44-22h54.88A28 28 0 0 1 188 189Zm-18.4-46L188 106.52 206.4 143Z" />
+          </svg>
+          QueryDesk
+        </a>
+        <span class="footer-copy">&copy; 2026 QueryDesk. All rights reserved.</span>
+      </div>
     </div>
-  </div>
-</footer>
+  </footer>
 
-<!-- ============================================================
+  <!-- ============================================================
      AUTH STATE CHECK
      Runs in the background — page renders immediately.
      If logged in: swap guest nav for user nav and update CTAs.
 ============================================================ -->
-<script>
-(async () => {
-  try {
-    const res = await fetch('/api/auth/me');
-    if (!res.ok) return; // Not logged in — keep guest nav
+  <script>
+    (async () => {
+      try {
+        const res = await fetch('/api/auth/me');
+        if (!res.ok) return; // Not logged in — keep guest nav
 
-    const user = await res.json();
+        const user = await res.json();
 
-    // Hide guest nav, show user nav
-    document.getElementById('nav-guest').style.display = 'none';
-    const navUser = document.getElementById('nav-user');
-    navUser.style.display = 'flex';
+        // Hide guest nav, show user nav
+        document.getElementById('nav-guest').style.display = 'none';
+        const navUser = document.getElementById('nav-user');
+        navUser.style.display = 'flex';
 
-    document.getElementById('nav-avatar').textContent =
-      (user.name || 'U').trim().charAt(0).toUpperCase();
-    document.getElementById('nav-user-name').textContent =
-      user.name || user.email;
+        document.getElementById('nav-avatar').textContent =
+          (user.name || 'U').trim().charAt(0).toUpperCase();
+        document.getElementById('nav-user-name').textContent =
+          user.name || user.email;
 
-    // Update all CTA links to go straight to the dashboard
-    document.querySelectorAll('a[href="/auth/google/login"]').forEach(el => {
-      el.href = '/app';
-    });
-  } catch {
-    // Network error — silently keep guest nav
-  }
-})();
-</script>
-<!-- ============================================================
+        // Update all CTA links to go straight to the dashboard
+        document.querySelectorAll('a[href="/auth/google/login"]').forEach(el => {
+          el.href = '/app';
+        });
+      } catch {
+        // Network error — silently keep guest nav
+      }
+    })();
+  </script>
+  <!-- ============================================================
      SCROLL REVEAL & PARALLAX  — IntersectionObserver, no external libs
 ============================================================ -->
-<script>
-(function () {
-  // If the user prefers reduced motion, skip animations
-  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  <script>
+    (function () {
+      // If the user prefers reduced motion, skip animations
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
-  const observer = new IntersectionObserver(
-    function (entries) {
-      entries.forEach(function (entry) {
-        if (entry.isIntersecting) {
-          entry.target.classList.add('active');
-          // Fire once — don't replay on scroll-back
-          observer.unobserve(entry.target);
-        }
-      });
-    },
-    { threshold: 0.15 }
-  );
-
-  // Watch every .reveal and .reveal-scale element
-  document.querySelectorAll('.reveal, .reveal-scale').forEach(function (el) {
-    observer.observe(el);
-  });
-
-  // Subtle parallax effect on hero illustration for desktop
-  const heroVisual = document.querySelector('.hero-visual');
-  if (heroVisual) {
-    let ticking = false;
-    window.addEventListener('scroll', function () {
-      if (!ticking) {
-        window.requestAnimationFrame(function () {
-          if (window.innerWidth > 768 && heroVisual.classList.contains('active')) {
-            if (window.scrollY < 1200) {
-              heroVisual.style.transform = `translateY(${window.scrollY * 0.05}px)`;
+      const observer = new IntersectionObserver(
+        function (entries) {
+          entries.forEach(function (entry) {
+            if (entry.isIntersecting) {
+              entry.target.classList.add('active');
+              // Fire once — don't replay on scroll-back
+              observer.unobserve(entry.target);
             }
-          } else if (window.innerWidth <= 768) {
-            heroVisual.style.transform = '';
+          });
+        },
+        { threshold: 0.15 }
+      );
+
+      // Watch every .reveal and .reveal-scale element
+      document.querySelectorAll('.reveal, .reveal-scale').forEach(function (el) {
+        observer.observe(el);
+      });
+
+      // Subtle parallax effect on hero illustration for desktop
+      const heroVisual = document.querySelector('.hero-visual');
+      if (heroVisual) {
+        let ticking = false;
+        window.addEventListener('scroll', function () {
+          if (!ticking) {
+            window.requestAnimationFrame(function () {
+              if (window.innerWidth > 768 && heroVisual.classList.contains('active')) {
+                if (window.scrollY < 1200) {
+                  heroVisual.style.transform = `translateY(${window.scrollY * 0.05}px)`;
+                }
+              } else if (window.innerWidth <= 768) {
+                heroVisual.style.transform = '';
+              }
+              ticking = false;
+            });
+            ticking = true;
           }
-          ticking = false;
-        });
-        ticking = true;
+        }, { passive: true });
       }
-    }, { passive: true });
-  }
-})();
-</script>
-<!-- ============================================================
+    })();
+  </script>
+  <!-- ============================================================
      CURSOR-REACTIVE BLOBS — lerp rAF loop, mobile-disabled
 ============================================================ -->
-<script>
-document.addEventListener('DOMContentLoaded', function () {
-  if (window.innerWidth < 768) return;
-  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  <script>
+    document.addEventListener('DOMContentLoaded', function () {
+      if (window.innerWidth < 768) return;
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
-  var blobs = document.querySelectorAll('.bg-blob');
-  if (!blobs.length) return;
+      var blobs = document.querySelectorAll('.bg-blob');
+      if (!blobs.length) return;
 
-  var mouseX = window.innerWidth  / 2;
-  var mouseY = window.innerHeight / 2;
+      var mouseX = window.innerWidth / 2;
+      var mouseY = window.innerHeight / 2;
 
-  document.addEventListener('mousemove', function (e) {
-    mouseX = e.clientX;
-    mouseY = e.clientY;
-  }, { passive: true });
+      document.addEventListener('mousemove', function (e) {
+        mouseX = e.clientX;
+        mouseY = e.clientY;
+      }, { passive: true });
 
-  // Per-blob lerp state — start both at center
-  var blob1X = window.innerWidth  / 2;
-  var blob1Y = window.innerHeight / 2;
-  var blob2X = window.innerWidth  / 2;
-  var blob2Y = window.innerHeight / 2;
+      // Per-blob lerp state — start both at center
+      var blob1X = window.innerWidth / 2;
+      var blob1Y = window.innerHeight / 2;
+      var blob2X = window.innerWidth / 2;
+      var blob2Y = window.innerHeight / 2;
 
-  function animate() {
-    // Linear interpolation: each frame move a fraction closer to the target
-    blob1X += (mouseX - blob1X) * 0.05;
-    blob1Y += (mouseY - blob1Y) * 0.05;
+      function animate() {
+        // Linear interpolation: each frame move a fraction closer to the target
+        blob1X += (mouseX - blob1X) * 0.05;
+        blob1Y += (mouseY - blob1Y) * 0.05;
 
-    blob2X += (mouseX - blob2X) * 0.03;
-    blob2Y += (mouseY - blob2Y) * 0.03;
+        blob2X += (mouseX - blob2X) * 0.03;
+        blob2Y += (mouseY - blob2Y) * 0.03;
 
-    if (blobs[0]) {
-      blobs[0].style.transform = 'translate(' + (blob1X - 250) + 'px, ' + (blob1Y - 250) + 'px)';
-    }
-    if (blobs[1]) {
-      blobs[1].style.transform = 'translate(' + (blob2X - 250) + 'px, ' + (blob2Y - 250) + 'px)';
-    }
+        if (blobs[0]) {
+          blobs[0].style.transform = 'translate(' + (blob1X - 250) + 'px, ' + (blob1Y - 250) + 'px)';
+        }
+        if (blobs[1]) {
+          blobs[1].style.transform = 'translate(' + (blob2X - 250) + 'px, ' + (blob2Y - 250) + 'px)';
+        }
 
-    requestAnimationFrame(animate);
-  }
+        requestAnimationFrame(animate);
+      }
 
-  animate();
-});
-</script>
+      animate();
+    });
+  </script>
 
 </body>
+
 </html>

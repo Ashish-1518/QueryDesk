@@ -31,3 +31,6 @@ Thumbs.db
 .pytest_cache/
 htmlcov/
 .coverage
+
+# Qdrant local storage (Docker volume data)
+qdrant_storage/
