@@ -1,0 +1,16 @@
+{
+  "name": "QueryDesk",
+  "short_name": "QueryDesk",
+  "description": "AI-powered legal document analysis and lawyer matching.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#F9F7F4",
+  "theme_color": "#1A6B5A",
+  "icons": [
+    {
+      "src": "https://cdn-icons-png.flaticon.com/512/3330/3330422.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
