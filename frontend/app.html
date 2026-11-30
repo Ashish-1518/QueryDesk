@@ -1806,13 +1806,22 @@
             <div class="field-group">
               <label class="field-label" for="lawyer-city">City</label>
               <select id="lawyer-city">
-                <option value="Delhi">Delhi</option>
-                <option value="Mumbai">Mumbai</option>
-                <option value="Bangalore">Bangalore</option>
-                <option value="Hyderabad">Hyderabad</option>
-                <option value="Chennai">Chennai</option>
-                <option value="Kolkata">Kolkata</option>
-                <option value="Pune">Pune</option>
+                <option value="delhi">Delhi</option>
+                <option value="mumbai">Mumbai</option>
+                <option value="bangalore">Bangalore</option>
+                <option value="hyderabad">Hyderabad</option>
+                <option value="chennai">Chennai</option>
+                <option value="kolkata">Kolkata</option>
+                <option value="pune">Pune</option>
+                <option value="ahmedabad">Ahmedabad</option>
+                <option value="chandigarh">Chandigarh</option>
+                <option value="faridabad">Faridabad</option>
+                <option value="ghaziabad">Ghaziabad</option>
+                <option value="gurgaon">Gurgaon</option>
+                <option value="jaipur">Jaipur</option>
+                <option value="lucknow">Lucknow</option>
+                <option value="nagpur">Nagpur</option>
+                <option value="noida">Noida</option>
               </select>
             </div>
             <div class="field-group">
@@ -2135,9 +2144,9 @@ async function searchLawyers() {
   } catch (err) {
     clearTimeout(timeoutId);
     if (err.name === 'AbortError') {
-      errEl.textContent = 'The search timed out after 90 seconds. The lawyer directory may be slow — please try again.';
+      errEl.textContent = 'The search timed out after 90 seconds...';
     } else {
-      errEl.textContent = 'Network error. Please check your connection and try again.';
+      errEl.textContent = 'Error: ' + err.message;
     }
     errEl.style.display = 'block';
   } finally {
