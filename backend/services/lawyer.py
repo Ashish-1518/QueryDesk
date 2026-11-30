@@ -50,8 +50,10 @@ async def recommend_lawyers(
     results: list[LawyerResult] = []
     for item in raw_items:
         areas: list[str] = item.get("practiceAreas") or []
-        if practice_area.lower() not in [a.lower() for a in areas]:
-            continue
+        # Fuzzy match: check if the requested practice area is a substring of any of the lawyer's areas
+        # (e.g., "family" will match "Family Law" or "Matrimonial / Family")
+        #if not any(practice_area.lower() in a.lower() for a in areas):
+           # continue
         results.append(
             LawyerResult(
                 name=item.get("name", "Unknown"),

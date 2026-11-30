@@ -2163,8 +2163,9 @@ async function searchLawyers() {
 
 function renderLawyers(data) {
   const resultsEl = document.getElementById('lawyer-results');
+  const formattedCity = data.city.charAt(0).toUpperCase() + data.city.slice(1);
   document.getElementById('lawyer-results-label').innerHTML =
-    `Found <strong>${data.total_found}</strong> ${data.practice_area} lawyer${data.total_found !== 1 ? 's' : ''} in <strong>${escapeHtml(data.city)}</strong>`;
+    `Found <strong>${data.total_found}</strong> ${data.practice_area} lawyer${data.total_found !== 1 ? 's' : ''} in <strong>${escapeHtml(formattedCity)}</strong>`;
 
   const tbody = document.getElementById('lawyer-table-body');
   const tableEl = document.getElementById('lawyer-table');
