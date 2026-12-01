@@ -13,7 +13,7 @@ UPLOAD_DIR.mkdir(exist_ok=True)
 # Initialize clients globally so they aren't created on every upload
 qdrant_client = QdrantClient(url=settings.qdrant_url, api_key=settings.qdrant_api_key)
 embed_model = GeminiEmbedding(
-    model_name="models/text-embedding-004",
+    model_name="models/gemini-embedding-001",
     api_key=settings.gemini_api_key,
 )
 

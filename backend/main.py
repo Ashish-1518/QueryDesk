@@ -32,7 +32,7 @@ async def lifespan(app: FastAPI):
 
     # --- LlamaIndex global settings (embedding model only; LLM is per-query) ---
     LISettings.embed_model = GeminiEmbedding(
-        model_name="models/text-embedding-004",
+        model_name="models/gemini-embedding-001",
         api_key=settings.gemini_api_key,
     )
     # Set a global LLM for LlamaIndex internals (e.g. node parsers).
@@ -43,7 +43,7 @@ async def lifespan(app: FastAPI):
     )
 
     # --- Qdrant: connect and ensure collection exists ---
-    # Embedding dimension: models/text-embedding-004 → 768
+    # Embedding dimension: models/gemini-embedding-001 → 3072
     qdrant_client = QdrantClient(
         url=settings.qdrant_url,
         api_key=settings.qdrant_api_key,
@@ -51,17 +51,17 @@ async def lifespan(app: FastAPI):
     if not qdrant_client.collection_exists(settings.qdrant_collection):
         qdrant_client.create_collection(
             collection_name=settings.qdrant_collection,
-            vectors_config=VectorParams(size=768, distance=Distance.COSINE),
+            vectors_config=VectorParams(size=3072, distance=Distance.COSINE),
         )
     else:
-        # Check if collection vector size matches 768; recreate if upgrading from 384 or 1536
+        # Check if collection vector size matches 3072; recreate if upgrading from older dimensions
         coll_info = qdrant_client.get_collection(settings.qdrant_collection)
         size = getattr(getattr(coll_info.config.params, "vectors", None), "size", None)
-        if size and size != 768:
+        if size and size != 3072:
             qdrant_client.delete_collection(settings.qdrant_collection)
             qdrant_client.create_collection(
                 collection_name=settings.qdrant_collection,
-                vectors_config=VectorParams(size=768, distance=Distance.COSINE),
+                vectors_config=VectorParams(size=3072, distance=Distance.COSINE),
             )
 
     vector_store = QdrantVectorStore(
