@@ -10,6 +10,8 @@ services:
         value: 3.11.9
       - key: GROQ_API_KEY
         sync: false
+      - key: GEMINI_API_KEY
+        sync: false
       - key: QDRANT_URL
         sync: false
       - key: QDRANT_API_KEY
@@ -19,7 +21,7 @@ services:
       - key: LLM_MODEL
         value: llama-3.1-8b-instant
       - key: EMBED_MODEL
-        value: BAAI/bge-small-en-v1.5
+        value: models/text-embedding-004
       - key: UPLOAD_DIR
         value: ./uploads
       - key: MAX_UPLOAD_MB

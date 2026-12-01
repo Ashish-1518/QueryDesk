@@ -6,11 +6,12 @@ class Settings(BaseSettings):
 
     # --- LLM & Embeddings ---
     groq_api_key: str
+    gemini_api_key: str
     openai_api_key: str | None = None
     qdrant_url: str = "http://localhost:6333"
     qdrant_api_key: str | None = None
     qdrant_collection: str = "legal_docs"
-    embed_model: str = "BAAI/bge-small-en-v1.5"
+    embed_model: str = "models/text-embedding-004"
     llm_model: str = "llama-3.1-8b-instant"
     similarity_top_k: int = 5
     upload_dir: str = "./uploads"

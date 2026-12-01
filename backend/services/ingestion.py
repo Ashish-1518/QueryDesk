@@ -4,7 +4,7 @@ from llama_index.core import SimpleDirectoryReader
 from llama_index.core.node_parser import SentenceSplitter
 from qdrant_client import QdrantClient
 from qdrant_client.http import models
-from llama_index.embeddings.huggingface import HuggingFaceEmbedding
+from llama_index.embeddings.gemini import GeminiEmbedding
 from ..config import settings
 
 UPLOAD_DIR = Path(settings.upload_dir)
@@ -12,7 +12,10 @@ UPLOAD_DIR.mkdir(exist_ok=True)
 
 # Initialize clients globally so they aren't created on every upload
 qdrant_client = QdrantClient(url=settings.qdrant_url, api_key=settings.qdrant_api_key)
-embed_model = HuggingFaceEmbedding(model_name=settings.embed_model)
+embed_model = GeminiEmbedding(
+    model_name="models/text-embedding-004",
+    api_key=settings.gemini_api_key,
+)
 
 async def ingest_document(file_bytes: bytes, filename: str, user_id: str) -> dict:
     doc_id = str(uuid.uuid4())

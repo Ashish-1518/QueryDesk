@@ -5,7 +5,7 @@ from fastapi import FastAPI
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from llama_index.core import Settings as LISettings, StorageContext, VectorStoreIndex
-from llama_index.embeddings.huggingface import HuggingFaceEmbedding
+from llama_index.embeddings.gemini import GeminiEmbedding
 from llama_index.llms.groq import Groq
 from llama_index.vector_stores.qdrant import QdrantVectorStore
 from qdrant_client import QdrantClient
@@ -31,8 +31,9 @@ async def lifespan(app: FastAPI):
     Path(settings.upload_dir).mkdir(parents=True, exist_ok=True)
 
     # --- LlamaIndex global settings (embedding model only; LLM is per-query) ---
-    LISettings.embed_model = HuggingFaceEmbedding(
-        model_name=settings.embed_model,
+    LISettings.embed_model = GeminiEmbedding(
+        model_name="models/text-embedding-004",
+        api_key=settings.gemini_api_key,
     )
     # Set a global LLM for LlamaIndex internals (e.g. node parsers).
     # The retrieval service overrides this per-query with a system prompt.
@@ -42,7 +43,7 @@ async def lifespan(app: FastAPI):
     )
 
     # --- Qdrant: connect and ensure collection exists ---
-    # Embedding dimension: BAAI/bge-small-en-v1.5 → 384
+    # Embedding dimension: models/text-embedding-004 → 768
     qdrant_client = QdrantClient(
         url=settings.qdrant_url,
         api_key=settings.qdrant_api_key,
@@ -50,17 +51,17 @@ async def lifespan(app: FastAPI):
     if not qdrant_client.collection_exists(settings.qdrant_collection):
         qdrant_client.create_collection(
             collection_name=settings.qdrant_collection,
-            vectors_config=VectorParams(size=384, distance=Distance.COSINE),
+            vectors_config=VectorParams(size=768, distance=Distance.COSINE),
         )
     else:
-        # Check if collection vector size matches 384; recreate if upgrading from 1536
+        # Check if collection vector size matches 768; recreate if upgrading from 384 or 1536
         coll_info = qdrant_client.get_collection(settings.qdrant_collection)
         size = getattr(getattr(coll_info.config.params, "vectors", None), "size", None)
-        if size and size != 384:
+        if size and size != 768:
             qdrant_client.delete_collection(settings.qdrant_collection)
             qdrant_client.create_collection(
                 collection_name=settings.qdrant_collection,
-                vectors_config=VectorParams(size=384, distance=Distance.COSINE),
+                vectors_config=VectorParams(size=768, distance=Distance.COSINE),
             )
 
     vector_store = QdrantVectorStore(
