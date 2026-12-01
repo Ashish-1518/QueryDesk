@@ -17,6 +17,9 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
 
+  <!-- html2pdf for client-side PDF export -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+
   <style>
     /* ============================================================
        DESIGN TOKENS
@@ -618,6 +621,43 @@
       text-transform: uppercase;
       color: var(--text-3);
       border-bottom: 1px solid var(--border);
+    }
+
+    .data-table th.sortable {
+      cursor: pointer;
+      user-select: none;
+      transition: color .15s ease, background-color .15s ease;
+    }
+    .data-table th.sortable:hover {
+      color: var(--accent);
+      background: #f0f7f5;
+    }
+    .data-table th.sortable.sorted {
+      color: var(--accent);
+    }
+    .th-content {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .sort-icon-wrap {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 14px;
+      height: 14px;
+      color: var(--text-3);
+      opacity: 0.5;
+      transition: opacity .15s ease, color .15s ease;
+      flex-shrink: 0;
+    }
+    .data-table th.sortable:hover .sort-icon-wrap {
+      opacity: 0.85;
+      color: var(--accent);
+    }
+    .data-table th.sortable.sorted .sort-icon-wrap {
+      opacity: 1;
+      color: var(--accent);
     }
 
     .data-table td {
@@ -1855,10 +1895,38 @@
           <table class="data-table" id="lawyer-table">
             <thead>
               <tr>
-                <th>Name</th>
-                <th>Experience</th>
-                <th>Practice Areas</th>
-                <th>Rating</th>
+                <th class="sortable" data-col="0" onclick="sortTable(0, 'string')" title="Sort by Name">
+                  <div class="th-content">
+                    <span>Name</span>
+                    <span class="sort-icon-wrap" aria-hidden="true">
+                      <svg class="sort-icon" xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 256 256" aria-hidden="true"><path fill="currentColor" d="M181.66 170.34a8 8 0 0 1 0 11.32l-48 48a8 8 0 0 1-11.32 0l-48-48a8 8 0 0 1 11.32-11.32L128 212.69l42.34-42.35a8 8 0 0 1 11.32 0Zm-96-84.68a8 8 0 0 0 11.32 0L128 43.31l42.34 42.35a8 8 0 0 0 11.32-11.32l-48-48a8 8 0 0 0-11.32 0l-48 48a8 8 0 0 0 0 11.32Z"/></svg>
+                    </span>
+                  </div>
+                </th>
+                <th class="sortable" data-col="1" onclick="sortTable(1, 'numeric')" title="Sort by Experience">
+                  <div class="th-content">
+                    <span>Experience</span>
+                    <span class="sort-icon-wrap" aria-hidden="true">
+                      <svg class="sort-icon" xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 256 256" aria-hidden="true"><path fill="currentColor" d="M181.66 170.34a8 8 0 0 1 0 11.32l-48 48a8 8 0 0 1-11.32 0l-48-48a8 8 0 0 1 11.32-11.32L128 212.69l42.34-42.35a8 8 0 0 1 11.32 0Zm-96-84.68a8 8 0 0 0 11.32 0L128 43.31l42.34 42.35a8 8 0 0 0 11.32-11.32l-48-48a8 8 0 0 0-11.32 0l-48 48a8 8 0 0 0 0 11.32Z"/></svg>
+                    </span>
+                  </div>
+                </th>
+                <th class="sortable" data-col="2" onclick="sortTable(2, 'string')" title="Sort by Practice Areas">
+                  <div class="th-content">
+                    <span>Practice Areas</span>
+                    <span class="sort-icon-wrap" aria-hidden="true">
+                      <svg class="sort-icon" xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 256 256" aria-hidden="true"><path fill="currentColor" d="M181.66 170.34a8 8 0 0 1 0 11.32l-48 48a8 8 0 0 1-11.32 0l-48-48a8 8 0 0 1 11.32-11.32L128 212.69l42.34-42.35a8 8 0 0 1 11.32 0Zm-96-84.68a8 8 0 0 0 11.32 0L128 43.31l42.34 42.35a8 8 0 0 0 11.32-11.32l-48-48a8 8 0 0 0-11.32 0l-48 48a8 8 0 0 0 0 11.32Z"/></svg>
+                    </span>
+                  </div>
+                </th>
+                <th class="sortable sorted" data-col="3" onclick="sortTable(3, 'numeric')" title="Sort by Rating" aria-sort="descending">
+                  <div class="th-content">
+                    <span>Rating</span>
+                    <span class="sort-icon-wrap" aria-hidden="true">
+                      <svg class="sort-icon" xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 256 256" aria-hidden="true"><path fill="currentColor" d="m205.66 149.66-72 72a8 8 0 0 1-11.32 0l-72-72a8 8 0 0 1 11.32-11.32L120 196.69V40a8 8 0 0 1 16 0v156.69l58.34-58.35a8 8 0 0 1 11.32 11.32Z"/></svg>
+                    </span>
+                  </div>
+                </th>
                 <th>Profile</th>
               </tr>
             </thead>
@@ -2199,8 +2267,105 @@ function renderLawyers(data) {
     }
   }
 
+  // Reset sort state to default: Rating descending
+  currentSortCol = 3;
+  currentSortDir = 'desc';
+  updateSortIndicators(3, 'desc');
+
   resultsEl.style.display = 'block';
   resultsEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+
+// ---- Table Sorting --------------------------------------------------------
+let currentSortCol = 3;      // Default: Rating
+let currentSortDir = 'desc'; // Default: descending
+
+const SORT_DEFAULT_DIRS = {
+  0: 'asc',   // Name: A-Z first
+  1: 'desc',  // Experience: highest first
+  2: 'asc',   // Practice Areas: A-Z first
+  3: 'desc'   // Rating: highest first
+};
+
+const SORT_ICONS = {
+  unsorted: '<svg class="sort-icon" xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 256 256" aria-hidden="true"><path fill="currentColor" d="M181.66 170.34a8 8 0 0 1 0 11.32l-48 48a8 8 0 0 1-11.32 0l-48-48a8 8 0 0 1 11.32-11.32L128 212.69l42.34-42.35a8 8 0 0 1 11.32 0Zm-96-84.68a8 8 0 0 0 11.32 0L128 43.31l42.34 42.35a8 8 0 0 0 11.32-11.32l-48-48a8 8 0 0 0-11.32 0l-48 48a8 8 0 0 0 0 11.32Z"/></svg>',
+  asc: '<svg class="sort-icon" xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 256 256" aria-hidden="true"><path fill="currentColor" d="M205.66 117.66a8 8 0 0 1-11.32 0L136 59.31V216a8 8 0 0 1-16 0V59.31L61.66 117.66a8 8 0 0 1-11.32-11.32l72-72a8 8 0 0 1 11.32 0l72 72a8 8 0 0 1 0 11.32Z"/></svg>',
+  desc: '<svg class="sort-icon" xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 256 256" aria-hidden="true"><path fill="currentColor" d="m205.66 149.66-72 72a8 8 0 0 1-11.32 0l-72-72a8 8 0 0 1 11.32-11.32L120 196.69V40a8 8 0 0 1 16 0v156.69l58.34-58.35a8 8 0 0 1 11.32 11.32Z"/></svg>'
+};
+
+function updateSortIndicators(activeColIndex, direction) {
+  document.querySelectorAll('#lawyer-table th.sortable').forEach(th => {
+    const col = parseInt(th.dataset.col, 10);
+    const wrap = th.querySelector('.sort-icon-wrap');
+    if (!wrap) return;
+
+    if (col === activeColIndex) {
+      th.classList.add('sorted');
+      th.setAttribute('aria-sort', direction === 'asc' ? 'ascending' : 'descending');
+      wrap.innerHTML = direction === 'asc' ? SORT_ICONS.asc : SORT_ICONS.desc;
+    } else {
+      th.classList.remove('sorted');
+      th.removeAttribute('aria-sort');
+      wrap.innerHTML = SORT_ICONS.unsorted;
+    }
+  });
+}
+
+function sortTable(columnIndex, type, forcedDirection) {
+  const tbody = document.getElementById('lawyer-table-body');
+  if (!tbody) return;
+  const rows = Array.from(tbody.querySelectorAll('tr'));
+  if (rows.length === 0) return;
+
+  const isNumeric = type === 'numeric' || type === 'number';
+
+  let direction;
+  if (forcedDirection) {
+    direction = forcedDirection;
+  } else if (currentSortCol === columnIndex) {
+    direction = currentSortDir === 'desc' ? 'asc' : 'desc';
+  } else {
+    // Numeric sorting defaults to descending, string sorting defaults to ascending (A-Z)
+    direction = isNumeric ? 'desc' : 'asc';
+  }
+
+  currentSortCol = columnIndex;
+  currentSortDir = direction;
+
+  function getVal(row) {
+    const td = row.children[columnIndex];
+    if (!td) return isNumeric ? -Infinity : '';
+    const text = td.innerText.trim();
+
+    if (isNumeric) {
+      if (!text || text === '—') return -Infinity;
+      const match = text.match(/[\d.]+/);
+      return match ? parseFloat(match[0]) : -Infinity;
+    }
+    return text.toLowerCase();
+  }
+
+  rows.sort((a, b) => {
+    const valA = getVal(a);
+    const valB = getVal(b);
+
+    if (isNumeric) {
+      if (valA === valB) return 0;
+      if (valA === -Infinity) return 1;  // push empty to bottom
+      if (valB === -Infinity) return -1; // push empty to bottom
+      return direction === 'asc' ? valA - valB : valB - valA;
+    } else {
+      if (!valA && !valB) return 0;
+      if (!valA) return 1;  // push empty to bottom
+      if (!valB) return -1; // push empty to bottom
+      return direction === 'asc'
+        ? valA.localeCompare(valB)
+        : valB.localeCompare(valA);
+    }
+  });
+
+  rows.forEach(r => tbody.appendChild(r));
+  updateSortIndicators(columnIndex, direction);
 }
 
 // ---- Mobile Sidebar -------------------------------------------------------
@@ -2489,20 +2654,40 @@ function generateDraft() {
   }, 2000);
 }
 
-function handleDownloadPDF() {
+async function handleDownloadPDF() {
+  const element = document.querySelector('.doc-paper');
+  const actionsBar = document.querySelector('.doc-actions-bar');
   const btn = document.querySelector('.btn-download-pdf');
-  const original = btn.innerHTML;
-  btn.innerHTML = `<span class="btn-spinner" style="border-color:rgba(255,255,255,.3);border-top-color:#fff;"></span> Preparing&hellip;`;
+  if (!element || !btn) return;
+
+  const originalContent = btn.innerHTML;
   btn.disabled = true;
-  setTimeout(() => {
-    btn.innerHTML = original;
+  btn.innerHTML = `<span class="btn-spinner" style="border-color:rgba(255,255,255,.3);border-top-color:#fff;width:12px;height:12px;"></span> Generating PDF&hellip;`;
+
+  // Temporarily hide the actions bar so it does not appear in the PDF
+  if (actionsBar) actionsBar.style.display = 'none';
+
+  const options = {
+    margin: 10,
+    filename: document.getElementById('doc-output-title').textContent.replace(/\s+/g, '_') + '.pdf',
+    image: { type: 'jpeg', quality: 0.98 },
+    html2canvas: { scale: 2 },
+    jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+  };
+
+  try {
+    if (typeof html2pdf !== 'undefined') {
+      await html2pdf().from(element).set(options).save();
+    } else {
+      console.warn('html2pdf library is not loaded');
+    }
+  } catch (err) {
+    console.error('PDF generation error:', err);
+  } finally {
+    if (actionsBar) actionsBar.style.display = '';
     btn.disabled = false;
-    // Show a subtle inline confirmation
-    const bar = document.querySelector('.doc-actions-bar-left');
-    const prev = bar.innerHTML;
-    bar.innerHTML = '<strong style="color:#1A6B5A;">PDF ready!</strong> Download would begin here in a live build.';
-    setTimeout(() => { bar.innerHTML = prev; }, 3000);
-  }, 1200);
+    btn.innerHTML = originalContent;
+  }
 }
 
 // ---- Init -----------------------------------------------------------------

@@ -64,4 +64,7 @@ async def recommend_lawyers(
             )
         )
 
+    # Sort by rating in descending order (handle None values by treating them as 0)
+    results.sort(key=lambda x: x.rating if x.rating is not None else 0.0, reverse=True)
+
     return results
