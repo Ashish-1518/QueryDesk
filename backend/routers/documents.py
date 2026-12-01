@@ -42,7 +42,6 @@ async def upload_document(
     result = await ingest_document(
         file_bytes=content,
         filename=file.filename,
-        index=request.app.state.index,
         user_id=user["sub"],
     )
     return DocumentUploadResponse(**result, message="Document ingested successfully.")

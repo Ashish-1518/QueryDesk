@@ -2124,8 +2124,8 @@ async function askQuestion() {
     } else {
       renderAnswer(data.answer, data.citations);
     }
-  } catch {
-    errEl.textContent = 'Network error. Please check your connection.';
+  } catch (err) {
+    errEl.textContent = 'Error: ' + err.message;
     errEl.style.display = 'block';
   } finally {
     btn.disabled = false;

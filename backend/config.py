@@ -4,13 +4,14 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
 
-    # --- Existing RAG settings ---
-    openai_api_key: str
+    # --- LLM & Embeddings ---
+    groq_api_key: str
+    openai_api_key: str | None = None
     qdrant_url: str = "http://localhost:6333"
     qdrant_api_key: str | None = None
     qdrant_collection: str = "legal_docs"
-    embed_model: str = "text-embedding-3-small"
-    llm_model: str = "gpt-4o"
+    embed_model: str = "BAAI/bge-small-en-v1.5"
+    llm_model: str = "llama-3.1-8b-instant"
     similarity_top_k: int = 5
     upload_dir: str = "./uploads"
     max_upload_mb: int = 50
