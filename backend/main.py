@@ -9,7 +9,7 @@ from llama_index.embeddings.gemini import GeminiEmbedding
 from llama_index.llms.groq import Groq
 from llama_index.vector_stores.qdrant import QdrantVectorStore
 from qdrant_client import QdrantClient
-from qdrant_client.models import Distance, VectorParams
+from qdrant_client.models import Distance, PayloadSchemaType, VectorParams
 from starlette.middleware.sessions import SessionMiddleware
 
 from .config import settings
@@ -63,6 +63,18 @@ async def lifespan(app: FastAPI):
                 collection_name=settings.qdrant_collection,
                 vectors_config=VectorParams(size=3072, distance=Distance.COSINE),
             )
+
+    # Ensure payload indexes exist for user_id and doc_id filtering
+    qdrant_client.create_payload_index(
+        collection_name=settings.qdrant_collection,
+        field_name="user_id",
+        field_schema=PayloadSchemaType.KEYWORD,
+    )
+    qdrant_client.create_payload_index(
+        collection_name=settings.qdrant_collection,
+        field_name="doc_id",
+        field_schema=PayloadSchemaType.KEYWORD,
+    )
 
     vector_store = QdrantVectorStore(
         client=qdrant_client,
