@@ -3,7 +3,7 @@ from qdrant_client.http import models
 from groq import Groq
 from ..models.schemas import Citation, QueryResponse
 from ..config import settings
-from llama_index.embeddings.gemini import GeminiEmbedding
+from llama_index.embeddings.google_genai import GoogleGenAIEmbedding
 
 SYSTEM_PROMPT = """You are a precise legal assistant.
 Answer ONLY based on the provided context clauses.
@@ -21,10 +21,10 @@ async def answer_question(
     # 1. Setup Clients
     qdrant_client = QdrantClient(url=settings.qdrant_url, api_key=settings.qdrant_api_key)
     groq_client = Groq(api_key=settings.groq_api_key)
-    embed_model = GeminiEmbedding(
-        model_name="models/gemini-embedding-001",
-        api_key=settings.gemini_api_key,
-    )
+    embed_model = GoogleGenAIEmbedding(
+    model_name="models/gemini-embedding-001",
+    api_key=settings.gemini_api_key,
+)
 
     # 2. Embed the user's question
     query_vector = embed_model.get_query_embedding(question)
