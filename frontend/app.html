@@ -494,6 +494,74 @@
       flex-shrink: 0;
     }
 
+    /* ---- Voice Input (Mic button inside textarea) ---- */
+    .textarea-mic-wrap {
+      position: relative;
+    }
+    .textarea-mic-wrap textarea {
+      padding-right: 50px;
+    }
+    .btn-mic {
+      position: absolute;
+      right: 12px;
+      bottom: 12px;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 1px solid rgba(26, 107, 90, 0.22);
+      background: #EAF4F1;
+      color: var(--accent);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background .18s ease, color .18s ease, border-color .18s ease, transform .15s ease;
+    }
+    .btn-mic:hover {
+      background: var(--accent);
+      color: #FFFFFF;
+      border-color: var(--accent);
+      transform: scale(1.05);
+    }
+    .btn-mic.listening {
+      background: #DC2626;
+      color: #FFFFFF;
+      border-color: #DC2626;
+      animation: mic-pulse 1.4s ease-in-out infinite;
+    }
+    @keyframes mic-pulse {
+      0%   { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.55); }
+      70%  { box-shadow: 0 0 0 10px rgba(220, 38, 38, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0); }
+    }
+
+    /* ---- Voice Output (Listen button in answer header) ---- */
+    .btn-listen {
+      margin-left: auto;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 12px;
+      border-radius: 20px;
+      border: 1px solid rgba(26, 107, 90, 0.25);
+      background: #EAF4F1;
+      color: var(--accent);
+      font-size: .75rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background .15s ease, color .15s ease, border-color .15s ease;
+    }
+    .btn-listen:hover {
+      background: var(--accent);
+      color: #FFFFFF;
+      border-color: var(--accent);
+    }
+    .btn-listen.speaking {
+      background: #1C1C1C;
+      color: #FFFFFF;
+      border-color: #1C1C1C;
+    }
+
     #answer-text {
       font-size: .9375rem;
       line-height: 1.8;
@@ -1692,7 +1760,14 @@
         <div class="qa-form-card">
           <div class="field-group">
             <label class="field-label" for="question-input">Your question</label>
-            <textarea id="question-input" placeholder="e.g. What are the confidentiality obligations of the Receiving Party?" rows="4"></textarea>
+            <div class="textarea-mic-wrap">
+              <textarea id="question-input" placeholder="e.g. What are the confidentiality obligations of the Receiving Party?" rows="4"></textarea>
+              <button type="button" id="mic-btn" class="btn-mic" onclick="toggleVoiceInput()" aria-label="Voice input" title="Speak your question">
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 256 256" aria-hidden="true">
+                  <path fill="currentColor" d="M128 176a48.05 48.05 0 0 0 48-48V64a48 48 0 0 0-96 0v64a48.05 48.05 0 0 0 48 48ZM96 64a32 32 0 0 1 64 0v64a32 32 0 0 1-64 0Zm40 143.6V232a8 8 0 0 1-16 0v-24.4A80.11 80.11 0 0 1 48 128a8 8 0 0 1 16 0 64 64 0 0 0 128 0 8 8 0 0 1 16 0 80.11 80.11 0 0 1-72 79.6Z"/>
+                </svg>
+              </button>
+            </div>
           </div>
           <div class="action-row">
             <select id="doc-scope" title="Scope query to a specific document">
@@ -1715,6 +1790,12 @@
             <div class="answer-card-header">
               <div class="answer-label-dot"></div>
               <span class="answer-label">Answer</span>
+              <button type="button" id="listen-btn" class="btn-listen" onclick="toggleSpeech()" aria-label="Listen to answer">
+                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 256 256" aria-hidden="true">
+                  <path fill="currentColor" d="M155.51 24.81a8 8 0 0 0-8.42.88L77.25 80H32a16 16 0 0 0-16 16v64a16 16 0 0 0 16 16h45.25l69.84 54.31A8 8 0 0 0 160 224V32a8 8 0 0 0-4.49-7.19ZM144 207.64 84.91 161.69A7.94 7.94 0 0 0 80 160H32V96h48a7.94 7.94 0 0 0 4.91-1.69L144 48.36Zm54-106.08a40 40 0 0 1 0 52.88 8 8 0 0 1-12-10.58 24 24 0 0 0 0-31.72 8 8 0 0 1 12-10.58ZM248 128a79.9 79.9 0 0 1-20.37 53.34 8 8 0 0 1-11.92-10.67 64 64 0 0 0 0-85.33 8 8 0 1 1 11.92-10.67A79.83 79.83 0 0 1 248 128Z"/>
+                </svg>
+                Listen
+              </button>
             </div>
             <div id="answer-text"></div>
           </div>
@@ -2134,6 +2215,10 @@ async function askQuestion() {
 }
 
 function renderAnswer(answer, citations) {
+  if ('speechSynthesis' in window && window.speechSynthesis.speaking) {
+    window.speechSynthesis.cancel();
+  }
+  if (typeof resetListenUI === 'function') resetListenUI();
   document.getElementById('answer-text').textContent = answer;
   const list = document.getElementById('citations-list');
   const countEl = document.getElementById('citations-count');
@@ -2849,6 +2934,128 @@ function showToast(message, type = 'success') {
   toastTimer = setTimeout(() => {
     toast.classList.remove('show');
   }, 4000);
+}
+
+// ---- Voice Assistant (Web Speech API) -------------------------------------
+let recognition = null;
+let isListening = false;
+
+function resetMicUI() {
+  isListening = false;
+  const micBtn = document.getElementById('mic-btn');
+  if (micBtn) {
+    micBtn.classList.remove('listening');
+    micBtn.title = 'Speak your question';
+    micBtn.setAttribute('aria-pressed', 'false');
+  }
+}
+
+function toggleVoiceInput() {
+  const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SpeechRecognition) {
+    showToast('Voice input is not supported in this browser.', 'error');
+    return;
+  }
+
+  const micBtn = document.getElementById('mic-btn');
+  const inputEl = document.getElementById('question-input');
+
+  if (isListening && recognition) {
+    recognition.stop();
+    resetMicUI();
+    return;
+  }
+
+  recognition = new SpeechRecognition();
+  recognition.lang = 'en-US';
+  recognition.interimResults = false;
+  recognition.continuous = false;
+
+  recognition.onstart = () => {
+    isListening = true;
+    micBtn.classList.add('listening');
+    micBtn.title = 'Listening... click to stop';
+    micBtn.setAttribute('aria-pressed', 'true');
+  };
+
+  recognition.onresult = (event) => {
+    let transcript = '';
+    for (let i = event.resultIndex; i < event.results.length; i++) {
+      if (event.results[i].isFinal) {
+        transcript += event.results[i][0].transcript;
+      }
+    }
+    transcript = transcript.trim();
+    if (transcript) {
+      const current = inputEl.value.trim();
+      inputEl.value = current ? `${current} ${transcript}` : transcript;
+      inputEl.focus();
+    }
+  };
+
+  recognition.onerror = (event) => {
+    if (event.error !== 'aborted' && event.error !== 'no-speech') {
+      showToast('Microphone error: ' + event.error, 'error');
+    }
+    resetMicUI();
+  };
+
+  recognition.onend = () => {
+    resetMicUI();
+  };
+
+  try {
+    recognition.start();
+  } catch {
+    resetMicUI();
+  }
+}
+
+const LISTEN_ICON = '<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 256 256" aria-hidden="true"><path fill="currentColor" d="M155.51 24.81a8 8 0 0 0-8.42.88L77.25 80H32a16 16 0 0 0-16 16v64a16 16 0 0 0 16 16h45.25l69.84 54.31A8 8 0 0 0 160 224V32a8 8 0 0 0-4.49-7.19ZM144 207.64 84.91 161.69A7.94 7.94 0 0 0 80 160H32V96h48a7.94 7.94 0 0 0 4.91-1.69L144 48.36Zm54-106.08a40 40 0 0 1 0 52.88 8 8 0 0 1-12-10.58 24 24 0 0 0 0-31.72 8 8 0 0 1 12-10.58ZM248 128a79.9 79.9 0 0 1-20.37 53.34 8 8 0 0 1-11.92-10.67 64 64 0 0 0 0-85.33 8 8 0 1 1 11.92-10.67A79.83 79.83 0 0 1 248 128Z"/></svg> Listen';
+const STOP_ICON   = '<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 256 256" aria-hidden="true"><path fill="currentColor" d="M200 40H56a16 16 0 0 0-16 16v144a16 16 0 0 0 16 16h144a16 16 0 0 0 16-16V56a16 16 0 0 0-16-16Zm0 160H56V56h144Z"/></svg> Stop';
+
+function resetListenUI() {
+  const listenBtn = document.getElementById('listen-btn');
+  if (listenBtn) {
+    listenBtn.classList.remove('speaking');
+    listenBtn.innerHTML = LISTEN_ICON;
+    listenBtn.setAttribute('aria-label', 'Listen to answer');
+  }
+}
+
+function toggleSpeech() {
+  if (!('speechSynthesis' in window)) {
+    showToast('Text-to-speech is not supported in this browser.', 'error');
+    return;
+  }
+
+  const listenBtn = document.getElementById('listen-btn');
+  const answerText = document.getElementById('answer-text').textContent.trim();
+
+  if (window.speechSynthesis.speaking) {
+    window.speechSynthesis.cancel();
+    resetListenUI();
+    return;
+  }
+
+  if (!answerText) return;
+
+  const utterance = new SpeechSynthesisUtterance(answerText);
+  utterance.lang = 'en-US';
+  utterance.rate = 1.0;
+
+  utterance.onstart = () => {
+    if (listenBtn) {
+      listenBtn.classList.add('speaking');
+      listenBtn.innerHTML = STOP_ICON;
+      listenBtn.setAttribute('aria-label', 'Stop reading answer');
+    }
+  };
+
+  utterance.onend = resetListenUI;
+  utterance.onerror = resetListenUI;
+
+  window.speechSynthesis.speak(utterance);
 }
 </script>
 </body>

@@ -108,12 +108,49 @@
         transform: none;
         transition: none;
       }
-      .mockup-float {
+      .mockup-float,
+      .hero-grid-bg,
+      .hero-float-icon {
         animation: none !important;
       }
       html {
         scroll-behavior: auto;
       }
+    }
+
+    /* ============================================================
+       CURSOR-REACTIVE AMBIENT BACKGROUND BLOBS
+    ============================================================ */
+    #bg-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      z-index: -1;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .bg-blob {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 720px;
+      height: 720px;
+      border-radius: 50%;
+      filter: blur(110px);
+      opacity: 0.65;
+      will-change: transform;
+    }
+
+    .blob-1 {
+      background: rgba(26, 107, 90, 0.14);
+    }
+
+    .blob-2 {
+      width: 640px;
+      height: 640px;
+      background: rgba(214, 194, 168, 0.22);
     }
 
     /* ============================================================
@@ -218,18 +255,74 @@
     ============================================================ */
     #hero {
       position: relative;
-      padding: 96px 0 112px;
+      padding: 80px 0 112px;
+      overflow: hidden;
       background:
         radial-gradient(circle at 82% 24%, rgba(26, 107, 90, 0.08) 0%, transparent 48%),
-        radial-gradient(circle at 12% 72%, rgba(26, 107, 90, 0.05) 0%, transparent 42%),
-        radial-gradient(rgba(28, 28, 28, 0.06) 1px, transparent 1px);
-      background-size: 100% 100%, 100% 100%, 28px 28px;
+        radial-gradient(circle at 12% 72%, rgba(26, 107, 90, 0.05) 0%, transparent 42%);
+    }
+
+    /* Animated SVG grid background */
+    @keyframes gridMove {
+      0%   { transform: translate3d(0, 0, 0); }
+      100% { transform: translate3d(-48px, -48px, 0); }
+    }
+
+    .hero-grid-bg {
+      position: absolute;
+      inset: -48px;
+      width: calc(100% + 96px);
+      height: calc(100% + 96px);
+      z-index: 0;
+      pointer-events: none;
+      opacity: 0.55;
+      animation: gridMove 18s linear infinite;
+      mask-image: radial-gradient(ellipse 80% 75% at 50% 45%, #000 40%, transparent 100%);
+      -webkit-mask-image: radial-gradient(ellipse 80% 75% at 50% 45%, #000 40%, transparent 100%);
+    }
+
+    /* Floating background SVG icons */
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      50%      { transform: translateY(-14px) rotate(4deg); }
+    }
+
+    .hero-float-icons {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    .hero-float-icon {
+      position: absolute;
+      color: var(--accent);
+      opacity: 0.14;
+      animation: floatSlow 9s ease-in-out infinite;
+    }
+
+    .hero-float-icon.icon-1 { top: 12%; left: 5%;  animation-duration: 9s;  animation-delay: 0s; }
+    .hero-float-icon.icon-2 { top: 68%; left: 8%;  animation-duration: 11s; animation-delay: -3s; }
+    .hero-float-icon.icon-3 { top: 16%; right: 6%; animation-duration: 10s; animation-delay: -5s; }
+    .hero-float-icon.icon-4 { top: 72%; right: 9%; animation-duration: 12s; animation-delay: -2s; }
+
+    /* Hero Glassmorphism Card */
+    .hero-glass-card {
+      position: relative;
+      z-index: 2;
+      background: rgba(255, 255, 255, 0.4);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid rgba(255, 255, 255, 0.6);
+      border-radius: 24px;
+      padding: 52px 48px;
+      box-shadow: 0 20px 56px rgba(0, 0, 0, 0.05);
     }
 
     .hero-grid {
       display: grid;
       grid-template-columns: 1.05fr 0.95fr;
-      gap: 56px;
+      gap: 52px;
       align-items: center;
     }
 
@@ -894,7 +987,14 @@
         display: none;
       }
       #hero {
-        padding: 64px 0 88px;
+        padding: 40px 0 80px;
+      }
+      .hero-glass-card {
+        padding: 28px 20px;
+        border-radius: 18px;
+      }
+      .hero-float-icons {
+        display: none;
       }
       #features,
       #how-it-works,
@@ -917,6 +1017,12 @@
 </head>
 
 <body>
+
+  <!-- Cursor-reactive ambient blobs -->
+  <div id="bg-canvas" aria-hidden="true">
+    <div class="bg-blob blob-1"></div>
+    <div class="bg-blob blob-2"></div>
+  </div>
 
   <!-- ============================================================
        1. NAVBAR
@@ -961,8 +1067,43 @@
        2. HERO SECTION
   ============================================================ -->
   <section id="hero">
+    <!-- Animated SVG Grid Background -->
+    <svg class="hero-grid-bg" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <defs>
+        <pattern id="hero-svg-grid" width="48" height="48" patternUnits="userSpaceOnUse">
+          <path d="M 48 0 L 0 0 0 48" fill="none" stroke="rgba(26, 107, 90, 0.14)" stroke-width="1" />
+        </pattern>
+      </defs>
+      <rect width="100%" height="100%" fill="url(#hero-svg-grid)" />
+    </svg>
+
+    <!-- Floating Semi-Transparent Legal SVG Icons -->
+    <div class="hero-float-icons" aria-hidden="true">
+      <!-- Scale Icon -->
+      <svg class="hero-float-icon icon-1" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 256 256">
+        <path fill="currentColor"
+          d="M239.95 158.84 196 65.52V40a12 12 0 0 0-24 0v7.43l-32-14.22-32 14.22V40a12 12 0 0 0-24 0v25.52L40.05 158.84A12 12 0 0 0 40 161a52 52 0 0 0 104 0 12 12 0 0 0-.05-2.16L102.4 76l25.6-11.37L153.6 76l-41.55 82.84A12 12 0 0 0 112 161a52 52 0 0 0 104 0 12 12 0 0 0-.05-2.16Z" />
+      </svg>
+      <!-- Document Icon -->
+      <svg class="hero-float-icon icon-2" xmlns="http://www.w3.org/2000/svg" width="34" height="34" viewBox="0 0 256 256">
+        <path fill="currentColor"
+          d="M213.66 82.34l-56-56A8 8 0 0 0 152 24H56a16 16 0 0 0-16 16v176a16 16 0 0 0 16 16h144a16 16 0 0 0 16-16V88a8 8 0 0 0-2.34-5.66ZM160 51.31 188.69 80H160ZM200 216H56V40h88v48a8 8 0 0 0 8 8h48v120Z" />
+      </svg>
+      <!-- Shield Icon -->
+      <svg class="hero-float-icon icon-3" xmlns="http://www.w3.org/2000/svg" width="36" height="36" viewBox="0 0 256 256">
+        <path fill="currentColor"
+          d="M208 40H48a16 16 0 0 0-16 16v58.78c0 89.61 75.82 119.34 91 124.39a15.53 15.53 0 0 0 10 0c15.2-5.05 91-34.78 91-124.39V56a16 16 0 0 0-16-16Zm0 74.79c0 78.42-66.35 104.62-80 109.18-13.53-4.51-80-30.69-80-109.18V56h160Z" />
+      </svg>
+      <!-- Sparkle Icon -->
+      <svg class="hero-float-icon icon-4" xmlns="http://www.w3.org/2000/svg" width="30" height="30" viewBox="0 0 256 256">
+        <path fill="currentColor"
+          d="M208 144a15.78 15.78 0 0 1-10.42 14.94L146 178.74l-19.32 51.62a15.92 15.92 0 0 1-29.84.1L77.6 178.86 26.4 159.06a16 16 0 0 1 .1-29.94L77.86 109.6 97.66 58.4a16 16 0 0 1 29.94.1l19.8 51.46 51.62 19.32A15.78 15.78 0 0 1 208 144Z" />
+      </svg>
+    </div>
+
     <div class="container">
-      <div class="hero-grid">
+      <div class="hero-glass-card">
+        <div class="hero-grid">
         <div class="reveal">
           <div class="hero-badge">
             <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 256 256" aria-hidden="true">
@@ -1036,7 +1177,8 @@
             </div>
           </div>
         </div>
-      </div>
+        </div><!-- /.hero-grid -->
+      </div><!-- /.hero-glass-card -->
     </div>
   </section>
 
@@ -1485,12 +1627,53 @@
         entries.forEach(entry => {
           if (entry.isIntersecting) {
             entry.target.classList.add('active');
-            observer.unobserve(entry.target);
+          } else {
+            entry.target.classList.remove('active');
           }
         });
       }, { threshold: 0.12 });
 
       elements.forEach(el => observer.observe(el));
+    })();
+  </script>
+
+  <!-- ============================================================
+       CURSOR-REACTIVE AMBIENT BLOBS (requestAnimationFrame)
+  ============================================================ -->
+  <script>
+    (function () {
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+      const blob1 = document.querySelector('.blob-1');
+      const blob2 = document.querySelector('.blob-2');
+      if (!blob1 || !blob2) return;
+
+      let mouseX = window.innerWidth * 0.65;
+      let mouseY = window.innerHeight * 0.35;
+      let b1X = mouseX, b1Y = mouseY;
+      let b2X = window.innerWidth * 0.25, b2Y = window.innerHeight * 0.6;
+
+      window.addEventListener('mousemove', (e) => {
+        mouseX = e.clientX;
+        mouseY = e.clientY;
+      }, { passive: true });
+
+      function animate() {
+        b1X += (mouseX - b1X) * 0.05;
+        b1Y += (mouseY - b1Y) * 0.05;
+
+        const target2X = window.innerWidth - mouseX * 0.6;
+        const target2Y = window.innerHeight - mouseY * 0.6;
+        b2X += (target2X - b2X) * 0.035;
+        b2Y += (target2Y - b2Y) * 0.035;
+
+        blob1.style.transform = `translate3d(${b1X - 360}px, ${b1Y - 360}px, 0)`;
+        blob2.style.transform = `translate3d(${b2X - 320}px, ${b2Y - 320}px, 0)`;
+
+        requestAnimationFrame(animate);
+      }
+
+      requestAnimationFrame(animate);
     })();
   </script>
 
