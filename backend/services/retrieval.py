@@ -12,7 +12,6 @@ Always be concise and reference specific clauses when possible."""
 
 async def answer_question(
     question: str,
-    index, # We don't use the LlamaIndex index anymore, we query Qdrant directly
     user_id: str,
     doc_id: str | None,
     top_k: int,
