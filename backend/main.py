@@ -5,7 +5,7 @@ from fastapi import FastAPI
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from llama_index.core import Settings as LISettings, StorageContext, VectorStoreIndex
-from llama_index.embeddings.gemini import GeminiEmbedding
+from llama_index.embeddings.google_genai import GoogleGenAIEmbedding
 from llama_index.llms.groq import Groq
 from llama_index.vector_stores.qdrant import QdrantVectorStore
 from qdrant_client import QdrantClient
@@ -30,17 +30,6 @@ async def lifespan(app: FastAPI):
     # --- Ensure upload directory exists ---
     Path(settings.upload_dir).mkdir(parents=True, exist_ok=True)
 
-    # --- LlamaIndex global settings (embedding model only; LLM is per-query) ---
-    LISettings.embed_model = GeminiEmbedding(
-        model_name="models/gemini-embedding-001",
-        api_key=settings.gemini_api_key,
-    )
-    # Set a global LLM for LlamaIndex internals (e.g. node parsers).
-    # The retrieval service overrides this per-query with a system prompt.
-    LISettings.llm = Groq(
-        model=settings.llm_model,
-        api_key=settings.groq_api_key,
-    )
 
     # --- Qdrant: connect and ensure collection exists ---
     # Embedding dimension: models/gemini-embedding-001 → 3072
