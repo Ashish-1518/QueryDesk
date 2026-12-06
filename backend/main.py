@@ -4,10 +4,6 @@ from pathlib import Path
 from fastapi import FastAPI
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
-from llama_index.core import Settings as LISettings, StorageContext, VectorStoreIndex
-from llama_index.embeddings.google_genai import GoogleGenAIEmbedding
-from llama_index.llms.groq import Groq
-from llama_index.vector_stores.qdrant import QdrantVectorStore
 from qdrant_client import QdrantClient
 from qdrant_client.models import Distance, PayloadSchemaType, VectorParams
 from starlette.middleware.sessions import SessionMiddleware
@@ -30,14 +26,12 @@ async def lifespan(app: FastAPI):
     # --- Ensure upload directory exists ---
     Path(settings.upload_dir).mkdir(parents=True, exist_ok=True)
 
-    # --- LlamaIndex global settings ---
-    
-
     # --- Qdrant: connect and ensure collection exists ---
     qdrant_client = QdrantClient(
         url=settings.qdrant_url,
         api_key=settings.qdrant_api_key,
     )
+    
     if not qdrant_client.collection_exists(settings.qdrant_collection):
         qdrant_client.create_collection(
             collection_name=settings.qdrant_collection,
@@ -53,11 +47,11 @@ async def lifespan(app: FastAPI):
             field_name="doc_id",
             field_schema=PayloadSchemaType.KEYWORD,
         )
-
+        
     app.state.qdrant = qdrant_client
-
+    
     yield
-
+    
     qdrant_client.close()
 
 
