@@ -31,11 +31,7 @@ async def lifespan(app: FastAPI):
     Path(settings.upload_dir).mkdir(parents=True, exist_ok=True)
 
     # --- LlamaIndex global settings ---
-    # We must tell LlamaIndex to use Gemini globally, otherwise it defaults to OpenAI and crashes.
-    LISettings.embed_model = GoogleGenAIEmbedding(
-        model_name="models/gemini-embedding-001",
-        api_key=settings.gemini_api_key,
-    )
+    
 
     # --- Qdrant: connect and ensure collection exists ---
     qdrant_client = QdrantClient(
@@ -45,7 +41,7 @@ async def lifespan(app: FastAPI):
     if not qdrant_client.collection_exists(settings.qdrant_collection):
         qdrant_client.create_collection(
             collection_name=settings.qdrant_collection,
-            vectors_config=VectorParams(size=3072, distance=Distance.COSINE),
+            vectors_config=VectorParams(size=384, distance=Distance.COSINE),
         )
         qdrant_client.create_payload_index(
             collection_name=settings.qdrant_collection,

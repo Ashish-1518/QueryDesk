@@ -4,7 +4,7 @@ from llama_index.core import SimpleDirectoryReader
 from llama_index.core.node_parser import SentenceSplitter
 from qdrant_client import QdrantClient
 from qdrant_client.http import models
-from llama_index.embeddings.google_genai import GoogleGenAIEmbedding
+from llama_index.embeddings.huggingface import HuggingFaceEmbedding
 from ..config import settings
 
 UPLOAD_DIR = Path(settings.upload_dir)
@@ -15,10 +15,7 @@ qdrant_client = QdrantClient(url=settings.qdrant_url, api_key=settings.qdrant_ap
 
 
 async def ingest_document(file_bytes: bytes, filename: str, user_id: str) -> dict:
-    embed_model = GoogleGenAIEmbedding(
-    model_name="models/gemini-embedding-001",
-    api_key=settings.gemini_api_key,
-    )
+    embed_model = HuggingFaceEmbedding(model_name="BAAI/bge-small-en-v1.5")
     doc_id = str(uuid.uuid4())
     doc_dir = UPLOAD_DIR / user_id / doc_id
     doc_dir.mkdir(parents=True, exist_ok=True)
