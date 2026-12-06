@@ -3,7 +3,7 @@ from qdrant_client.http import models
 from groq import Groq
 from ..models.schemas import Citation, QueryResponse
 from ..config import settings
-from llama_index.embeddings.huggingface import HuggingFaceEmbedding
+from llama_index.embeddings.cohere import CohereEmbedding
 
 SYSTEM_PROMPT = """You are a precise legal assistant.
 Answer ONLY based on the provided context clauses.
@@ -20,7 +20,10 @@ async def answer_question(
     # 1. Setup Clients
     qdrant_client = QdrantClient(url=settings.qdrant_url, api_key=settings.qdrant_api_key)
     groq_client = Groq(api_key=settings.groq_api_key)
-    embed_model = HuggingFaceEmbedding(model_name="BAAI/bge-small-en-v1.5")
+    embed_model = CohereEmbedding(
+        api_key=settings.cohere_api_key,
+        model_name="embed-english-v3.0",
+    )
     # 2. Embed the user's question
     query_vector = embed_model.get_query_embedding(question)
 

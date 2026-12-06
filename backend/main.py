@@ -4,6 +4,8 @@ from pathlib import Path
 from fastapi import FastAPI
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
+from llama_index.core import Settings as LISettings
+from llama_index.embeddings.cohere import CohereEmbedding
 from qdrant_client import QdrantClient
 from qdrant_client.models import Distance, PayloadSchemaType, VectorParams
 from starlette.middleware.sessions import SessionMiddleware
@@ -26,6 +28,12 @@ async def lifespan(app: FastAPI):
     # --- Ensure upload directory exists ---
     Path(settings.upload_dir).mkdir(parents=True, exist_ok=True)
 
+    # --- LlamaIndex global settings ---
+    LISettings.embed_model = CohereEmbedding(
+        api_key=settings.cohere_api_key,
+        model_name="embed-english-v3.0",
+    )
+
     # --- Qdrant: connect and ensure collection exists ---
     qdrant_client = QdrantClient(
         url=settings.qdrant_url,
@@ -35,7 +43,7 @@ async def lifespan(app: FastAPI):
     if not qdrant_client.collection_exists(settings.qdrant_collection):
         qdrant_client.create_collection(
             collection_name=settings.qdrant_collection,
-            vectors_config=VectorParams(size=384, distance=Distance.COSINE),
+            vectors_config=VectorParams(size=1024, distance=Distance.COSINE),
         )
         qdrant_client.create_payload_index(
             collection_name=settings.qdrant_collection,
