@@ -30,9 +30,14 @@ async def lifespan(app: FastAPI):
     # --- Ensure upload directory exists ---
     Path(settings.upload_dir).mkdir(parents=True, exist_ok=True)
 
+    # --- LlamaIndex global settings ---
+    # We must tell LlamaIndex to use Gemini globally, otherwise it defaults to OpenAI and crashes.
+    LISettings.embed_model = GoogleGenAIEmbedding(
+        model_name="models/gemini-embedding-001",
+        api_key=settings.gemini_api_key,
+    )
 
     # --- Qdrant: connect and ensure collection exists ---
-    # Embedding dimension: models/gemini-embedding-001 → 3072
     qdrant_client = QdrantClient(
         url=settings.qdrant_url,
         api_key=settings.qdrant_api_key,
@@ -42,46 +47,21 @@ async def lifespan(app: FastAPI):
             collection_name=settings.qdrant_collection,
             vectors_config=VectorParams(size=3072, distance=Distance.COSINE),
         )
-    else:
-        # Check if collection vector size matches 3072; recreate if upgrading from older dimensions
-        coll_info = qdrant_client.get_collection(settings.qdrant_collection)
-        size = getattr(getattr(coll_info.config.params, "vectors", None), "size", None)
-        if size and size != 3072:
-            qdrant_client.delete_collection(settings.qdrant_collection)
-            qdrant_client.create_collection(
-                collection_name=settings.qdrant_collection,
-                vectors_config=VectorParams(size=3072, distance=Distance.COSINE),
-            )
+        qdrant_client.create_payload_index(
+            collection_name=settings.qdrant_collection,
+            field_name="user_id",
+            field_schema=PayloadSchemaType.KEYWORD,
+        )
+        qdrant_client.create_payload_index(
+            collection_name=settings.qdrant_collection,
+            field_name="doc_id",
+            field_schema=PayloadSchemaType.KEYWORD,
+        )
 
-    # Ensure payload indexes exist for user_id and doc_id filtering
-    qdrant_client.create_payload_index(
-        collection_name=settings.qdrant_collection,
-        field_name="user_id",
-        field_schema=PayloadSchemaType.KEYWORD,
-    )
-    qdrant_client.create_payload_index(
-        collection_name=settings.qdrant_collection,
-        field_name="doc_id",
-        field_schema=PayloadSchemaType.KEYWORD,
-    )
-
-    vector_store = QdrantVectorStore(
-        client=qdrant_client,
-        collection_name=settings.qdrant_collection,
-    )
-    storage_ctx = StorageContext.from_defaults(vector_store=vector_store)
-    index = VectorStoreIndex.from_vector_store(
-        vector_store=vector_store,
-        storage_context=storage_ctx,
-    )
-
-    # Attach to app.state so routers can access them via request.app.state
-    app.state.index = index
     app.state.qdrant = qdrant_client
 
     yield
 
-    # --- Cleanup ---
     qdrant_client.close()
 
 
