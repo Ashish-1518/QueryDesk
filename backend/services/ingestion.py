@@ -4,7 +4,7 @@ from llama_index.core import SimpleDirectoryReader
 from llama_index.core.node_parser import SentenceSplitter
 from qdrant_client import QdrantClient
 from qdrant_client.http import models
-from llama_index.embeddings.gemini import GeminiEmbedding
+from llama_index.embeddings.google_genai import GoogleGenAIEmbedding
 from ..config import settings
 
 UPLOAD_DIR = Path(settings.upload_dir)
@@ -12,7 +12,7 @@ UPLOAD_DIR.mkdir(exist_ok=True)
 
 # Initialize clients globally so they aren't created on every upload
 qdrant_client = QdrantClient(url=settings.qdrant_url, api_key=settings.qdrant_api_key)
-embed_model = GeminiEmbedding(
+embed_model = GoogleGenAIEmbedding(
     model_name="models/gemini-embedding-001",
     api_key=settings.gemini_api_key,
 )
