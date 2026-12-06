@@ -4,7 +4,7 @@ from llama_index.core import SimpleDirectoryReader
 from llama_index.core.node_parser import SentenceSplitter
 from qdrant_client import QdrantClient
 from qdrant_client.http import models
-from llama_index.embeddings.cohere import CohereEmbedding
+from llama_index.embeddings.jinaai import JinaEmbedding
 from ..config import settings
 
 UPLOAD_DIR = Path(settings.upload_dir)
@@ -15,9 +15,9 @@ qdrant_client = QdrantClient(url=settings.qdrant_url, api_key=settings.qdrant_ap
 
 
 async def ingest_document(file_bytes: bytes, filename: str, user_id: str) -> dict:
-    embed_model = CohereEmbedding(
-        api_key=settings.cohere_api_key,
-        model_name="embed-english-v3.0",
+    embed_model = JinaEmbedding(
+        api_key=settings.jina_api_key,
+        model="jina-embeddings-v2-base-en",
     )
     doc_id = str(uuid.uuid4())
     doc_dir = UPLOAD_DIR / user_id / doc_id

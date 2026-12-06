@@ -6,6 +6,7 @@ class Settings(BaseSettings):
 
     # --- LLM & Embeddings ---
     groq_api_key: str
+    jina_api_key: str
     cohere_api_key: str = ""
     gemini_api_key: str | None = None
     openai_api_key: str | None = None
