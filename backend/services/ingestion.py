@@ -12,12 +12,13 @@ UPLOAD_DIR.mkdir(exist_ok=True)
 
 # Initialize clients globally so they aren't created on every upload
 qdrant_client = QdrantClient(url=settings.qdrant_url, api_key=settings.qdrant_api_key)
-embed_model = GoogleGenAIEmbedding(
-    model_name="models/gemini-embedding-001",
-    api_key=settings.gemini_api_key,
-)
+
 
 async def ingest_document(file_bytes: bytes, filename: str, user_id: str) -> dict:
+    embed_model = GoogleGenAIEmbedding(
+    model_name="models/gemini-embedding-001",
+    api_key=settings.gemini_api_key,
+    )
     doc_id = str(uuid.uuid4())
     doc_dir = UPLOAD_DIR / user_id / doc_id
     doc_dir.mkdir(parents=True, exist_ok=True)
