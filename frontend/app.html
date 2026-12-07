@@ -1776,6 +1776,16 @@
           <canvas id="volumeChart"></canvas>
         </div>
       </div>
+
+      <div class="chart-card">
+        <div class="chart-card-header">
+          <h2 class="chart-card-title">Drafts by Document Type</h2>
+          <span class="chart-card-badge">Distribution</span>
+        </div>
+        <div class="chart-canvas-wrap">
+          <canvas id="draftsChart"></canvas>
+        </div>
+      </div>
     </div>
 
     <!-- Uploaded Documents Quick List -->
@@ -2106,6 +2116,7 @@ let selectedDocId = null;
 let documents = [];
 let activityChartInstance = null;
 let volumeChartInstance = null;
+let draftsChartInstance = null;
 let currentRange = '7d';
 
 // ---- Progress bar ---------------------------------------------------------
@@ -2565,9 +2576,7 @@ function initCharts(rangeKey = currentRange) {
   const dataset = CHART_DATASETS[rangeKey] || CHART_DATASETS['7d'];
   const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
 
-  const lineColor = isDark ? '#2DD4BF' : '#1A6B5A';
-  const fillColor = isDark ? 'rgba(45, 212, 191, 0.12)' : 'rgba(26, 107, 90, 0.08)';
-  const gridColor = isDark ? '#2A2A2A' : '#F0F0F0';
+  const gridColor = isDark ? '#2A2A2A' : '#F3F4F6';
   const tickColor = isDark ? '#A0A0A0' : '#8A8580';
 
   const actBadge = document.getElementById('activity-range-badge');
@@ -2604,6 +2613,7 @@ function initCharts(rangeKey = currentRange) {
 
   if (activityChartInstance) activityChartInstance.destroy();
   if (volumeChartInstance) volumeChartInstance.destroy();
+  if (draftsChartInstance) draftsChartInstance.destroy();
 
   const actCtx = document.getElementById('activityChart');
   if (actCtx) {
@@ -2614,14 +2624,14 @@ function initCharts(rangeKey = currentRange) {
         datasets: [{
           label: 'Documents Analyzed',
           data: dataset.activity,
-          borderColor: lineColor,
-          backgroundColor: fillColor,
+          borderColor: '#4F46E5',
+          backgroundColor: 'rgba(79, 70, 229, 0.1)',
           borderWidth: 2.5,
           tension: 0.4,
           fill: true,
           pointRadius: 3,
           pointHoverRadius: 5,
-          pointBackgroundColor: lineColor,
+          pointBackgroundColor: '#4F46E5',
         }]
       },
       options: commonOptions
@@ -2637,17 +2647,57 @@ function initCharts(rangeKey = currentRange) {
         datasets: [{
           label: 'Questions Asked',
           data: dataset.volume,
-          borderColor: lineColor,
-          backgroundColor: fillColor,
+          borderColor: '#10B981',
+          backgroundColor: 'rgba(16, 185, 129, 0.1)',
           borderWidth: 2.5,
           tension: 0.4,
           fill: true,
           pointRadius: 3,
           pointHoverRadius: 5,
-          pointBackgroundColor: lineColor,
+          pointBackgroundColor: '#10B981',
         }]
       },
       options: commonOptions
+    });
+  }
+
+  const draftsCtx = document.getElementById('draftsChart');
+  if (draftsCtx) {
+    draftsChartInstance = new Chart(draftsCtx, {
+      type: 'doughnut',
+      data: {
+        labels: ['NDA', 'Legal Notice', 'Rental Agreement', 'Affidavit'],
+        datasets: [{
+          data: [12, 7, 9, 5],
+          backgroundColor: ['#3B82F6', '#EF4444', '#F59E0B', '#8B5CF6'],
+          borderWidth: 0,
+          hoverOffset: 6,
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        cutout: '68%',
+        plugins: {
+          legend: {
+            position: 'bottom',
+            labels: {
+              color: tickColor,
+              usePointStyle: true,
+              pointStyle: 'circle',
+              padding: 16,
+              font: { family: 'Inter', size: 12 }
+            }
+          },
+          tooltip: {
+            backgroundColor: isDark ? '#2A2A2A' : '#1C1C1C',
+            titleColor: '#FFFFFF',
+            bodyColor: '#FFFFFF',
+            padding: 10,
+            cornerRadius: 8,
+          }
+        }
+      }
     });
   }
 }
