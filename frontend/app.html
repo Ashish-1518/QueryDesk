@@ -1871,6 +1871,206 @@
       margin-top: 6px;
     }
 
+    /* ============================================================
+       DOCUMENTS TAB
+    ============================================================ */
+    .docs-tab-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-bottom: 24px;
+    }
+
+    .docs-tab-title {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--text-1);
+      letter-spacing: -0.02em;
+    }
+
+    .docs-tab-subtitle {
+      font-size: 0.875rem;
+      color: var(--text-2);
+      margin-top: 4px;
+    }
+
+    .btn-upload-new {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 18px;
+      background: var(--accent);
+      color: #FFFFFF;
+      border-radius: var(--radius-sm);
+      font-size: 0.875rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s ease, transform 0.15s ease;
+    }
+
+    .btn-upload-new:hover {
+      background: var(--accent-h);
+      transform: translateY(-1px);
+    }
+
+    [data-theme="dark"] .btn-upload-new {
+      color: #0F172A;
+    }
+
+    .documents-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 24px;
+    }
+
+    .doc-grid-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      box-shadow: var(--shadow-sm);
+      transition: border-color 0.16s ease, box-shadow 0.16s ease, transform 0.16s ease;
+    }
+
+    .doc-grid-card:hover {
+      border-color: var(--accent);
+      box-shadow: var(--shadow-md);
+      transform: translateY(-2px);
+    }
+
+    .doc-card-top {
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+    }
+
+    .doc-card-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 10px;
+      background: rgba(239, 68, 68, 0.12);
+      color: #DC2626;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    [data-theme="dark"] .doc-card-icon {
+      background: rgba(248, 113, 113, 0.16);
+      color: #F87171;
+    }
+
+    .doc-card-meta {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .doc-card-name {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--text-1);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin-bottom: 4px;
+    }
+
+    .doc-card-sub {
+      font-size: 0.8rem;
+      color: var(--text-3);
+    }
+
+    .doc-card-actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border-lt);
+      margin-top: auto;
+    }
+
+    .btn-doc-ask {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 14px;
+      border-radius: var(--radius-sm);
+      background: var(--accent-lt2);
+      color: var(--accent);
+      font-size: 0.8125rem;
+      font-weight: 600;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .btn-doc-ask:hover {
+      background: var(--accent);
+      color: #FFFFFF;
+    }
+
+    [data-theme="dark"] .btn-doc-ask:hover {
+      color: #0F172A;
+    }
+
+    .btn-doc-delete {
+      padding: 7px 12px;
+      border-radius: var(--radius-sm);
+      color: #DC2626;
+      font-size: 0.8125rem;
+      font-weight: 600;
+      transition: background 0.15s ease;
+    }
+
+    .btn-doc-delete:hover {
+      background: rgba(239, 68, 68, 0.1);
+    }
+
+    [data-theme="dark"] .btn-doc-delete {
+      color: #F87171;
+    }
+
+    .docs-empty-state {
+      background: var(--surface);
+      border: 1px dashed var(--border);
+      border-radius: 16px;
+      padding: 64px 24px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .docs-empty-icon {
+      width: 60px;
+      height: 60px;
+      border-radius: 16px;
+      background: var(--accent-lt2);
+      color: var(--accent);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .docs-empty-title {
+      font-size: 1.0625rem;
+      font-weight: 700;
+      color: var(--text-1);
+    }
+
+    .docs-empty-desc {
+      font-size: 0.875rem;
+      color: var(--text-3);
+      max-width: 380px;
+      line-height: 1.5;
+    }
+
     #toast {
       position: fixed;
       bottom: 28px;
@@ -1972,6 +2172,7 @@
       <button class="nav-tab-btn active" role="tab" data-tab="overview" aria-selected="true">Overview</button>
       <button class="nav-tab-btn" role="tab" data-tab="qa" aria-selected="false">Ask a Question</button>
       <button class="nav-tab-btn" role="tab" data-tab="draft" aria-selected="false">Draft Document</button>
+      <button class="nav-tab-btn" role="tab" data-tab="documents" aria-selected="false">Documents</button>
       <button class="nav-tab-btn" role="tab" data-tab="lawyer" aria-selected="false">Find a Lawyer</button>
     </nav>
 
@@ -2395,6 +2596,28 @@
         </div>
       </div>
     </div>
+  </section>
+
+  <!-- ======================================================
+       DOCUMENTS TAB
+  ====================================================== -->
+  <section class="tab-panel" id="tab-documents" role="tabpanel">
+    <div class="docs-tab-header">
+      <div>
+        <h2 class="docs-tab-title">My Documents</h2>
+        <p class="docs-tab-subtitle">View, query, and manage your uploaded legal files.</p>
+      </div>
+      <button type="button" class="btn-upload-new" onclick="document.getElementById('file-input').click()">
+        <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+          <polyline points="17 8 12 3 7 8"/>
+          <line x1="12" y1="3" x2="12" y2="15"/>
+        </svg>
+        Upload New Document
+      </button>
+    </div>
+
+    <div id="documents-grid-container"></div>
   </section>
 
   <!-- ======================================================
@@ -2825,7 +3048,87 @@ function renderDocList() {
     opt.textContent = doc.file_name;
     scope.appendChild(opt);
   }
+  renderDocumentsGrid();
   renderOverview();
+}
+
+function renderDocumentsGrid() {
+  const container = document.getElementById('documents-grid-container');
+  if (!container) return;
+
+  if (!documents || documents.length === 0) {
+    container.innerHTML = `
+      <div class="docs-empty-state">
+        <div class="docs-empty-icon">
+          <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+            <polyline points="14 2 14 8 20 8"/>
+            <line x1="16" y1="13" x2="8" y2="13"/>
+            <line x1="16" y1="17" x2="8" y2="17"/>
+          </svg>
+        </div>
+        <h3 class="docs-empty-title">No documents uploaded yet</h3>
+        <p class="docs-empty-desc">Upload your first PDF or Word legal document to analyze clauses, ask questions, and extract citations.</p>
+        <button type="button" class="btn-upload-new" onclick="document.getElementById('file-input').click()">
+          Upload your first document
+        </button>
+      </div>
+    `;
+    return;
+  }
+
+  const grid = document.createElement('div');
+  grid.className = 'documents-grid';
+
+  for (const doc of documents) {
+    const card = document.createElement('div');
+    card.className = 'doc-grid-card';
+
+    const subtitle = doc.file_size
+      ? doc.file_size
+      : (doc.num_chunks ? `${doc.num_chunks} indexed chunks` : 'Uploaded recently');
+
+    card.innerHTML = `
+      <div class="doc-card-top">
+        <div class="doc-card-icon" aria-hidden="true">
+          <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+            <polyline points="14 2 14 8 20 8"/>
+            <line x1="16" y1="13" x2="8" y2="13"/>
+            <line x1="16" y1="17" x2="8" y2="17"/>
+          </svg>
+        </div>
+        <div class="doc-card-meta">
+          <div class="doc-card-name" title="${escapeHtml(doc.file_name)}">${escapeHtml(doc.file_name)}</div>
+          <div class="doc-card-sub">${escapeHtml(subtitle)}</div>
+        </div>
+      </div>
+      <div class="doc-card-actions">
+        <button type="button" class="btn-doc-ask">Ask AI &rarr;</button>
+        <button type="button" class="btn-doc-delete">Delete</button>
+      </div>
+    `;
+
+    card.querySelector('.btn-doc-ask').addEventListener('click', () => {
+      selectDoc(doc.doc_id);
+      switchTab('qa');
+    });
+    card.querySelector('.btn-doc-delete').addEventListener('click', () => {
+      deleteDocument(doc.doc_id);
+    });
+
+    grid.appendChild(card);
+  }
+
+  container.innerHTML = '';
+  container.appendChild(grid);
+}
+
+function deleteDocument(docId) {
+  documents = documents.filter((d) => d.doc_id !== docId);
+  if (selectedDocId === docId) selectDoc(null);
+  renderDocList();
+  showToast('Document removed.', 'success');
 }
 
 function selectDoc(docId) {
