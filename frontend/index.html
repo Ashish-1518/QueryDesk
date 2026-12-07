@@ -183,22 +183,20 @@
       position: absolute;
       top: 0;
       left: 0;
-      width: 720px;
-      height: 720px;
+      width: 600px;
+      height: 600px;
       border-radius: 50%;
-      filter: blur(110px);
-      opacity: 0.65;
+      filter: blur(80px);
+      opacity: 0.9;
       will-change: transform;
     }
 
     .blob-1 {
-      background: rgba(26, 107, 90, 0.14);
+      background: rgba(26, 107, 90, 0.25);
     }
 
     .blob-2 {
-      width: 640px;
-      height: 640px;
-      background: rgba(214, 194, 168, 0.22);
+      background: rgba(220, 200, 180, 0.35);
     }
 
     /* ============================================================
@@ -2001,8 +1999,8 @@
         b2X += (target2X - b2X) * 0.035;
         b2Y += (target2Y - b2Y) * 0.035;
 
-        blob1.style.transform = `translate3d(${b1X - 360}px, ${b1Y - 360}px, 0)`;
-        blob2.style.transform = `translate3d(${b2X - 320}px, ${b2Y - 320}px, 0)`;
+        blob1.style.transform = `translate3d(${b1X - 300}px, ${b1Y - 300}px, 0)`;
+        blob2.style.transform = `translate3d(${b2X - 300}px, ${b2Y - 300}px, 0)`;
 
         requestAnimationFrame(animate);
       }
