@@ -20,6 +20,15 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
 
+  <!-- Apply saved theme immediately before paint to prevent flash -->
+  <script>
+    (function () {
+      if (localStorage.getItem('theme') === 'dark') {
+        document.documentElement.setAttribute('data-theme', 'dark');
+      }
+    })();
+  </script>
+
   <style>
     /* ============================================================
        DESIGN TOKENS & RESET
@@ -35,12 +44,51 @@
       --text-3:      #8A8580;
       --border:      #DDD9D2;
       --border-lt:   #EAE6DF;
+      --dropdown-bg: #FFFFFF;
       --radius-sm:   8px;
       --radius-md:   12px;
       --radius-lg:   16px;
       --shadow-sm:   0 2px 8px rgba(0, 0, 0, 0.04);
       --shadow-md:   0 8px 28px rgba(0, 0, 0, 0.06);
       --shadow-lg:   0 18px 48px rgba(0, 0, 0, 0.08);
+    }
+
+    [data-theme="dark"] {
+      --bg:          #121212;
+      --surface:     #1E1E1E;
+      --accent:      #2DD4BF;
+      --accent-h:    #14B8A6;
+      --accent-lt:   rgba(45, 212, 191, 0.14);
+      --text-1:      #F5F5F5;
+      --text-2:      #A0A0A0;
+      --text-3:      #888888;
+      --border:      #333333;
+      --border-lt:   #2A2A2A;
+      --dropdown-bg: #1E1E1E;
+      --shadow-sm:   0 2px 8px rgba(0, 0, 0, 0.25);
+      --shadow-md:   0 8px 28px rgba(0, 0, 0, 0.35);
+      --shadow-lg:   0 18px 48px rgba(0, 0, 0, 0.45);
+    }
+
+    [data-theme="dark"] #navbar {
+      background: rgba(18, 18, 18, 0.88);
+    }
+    [data-theme="dark"] .hero-glass-card {
+      background: rgba(30, 30, 30, 0.55);
+      border-color: rgba(255, 255, 255, 0.1);
+    }
+    [data-theme="dark"] .doc-line {
+      background: #2C2C2C;
+    }
+    [data-theme="dark"] .btn-nav-primary,
+    [data-theme="dark"] .btn-hero-primary {
+      color: #0F172A;
+    }
+    [data-theme="dark"] #cta-band {
+      background: #145548;
+    }
+    [data-theme="dark"] .btn-cta-white {
+      color: #145548;
     }
 
     *,

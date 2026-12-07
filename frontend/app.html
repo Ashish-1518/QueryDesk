@@ -11,24 +11,34 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="QueryDesk" />
   <meta name="theme-color" content="#1A6B5A" />
-  <link rel="apple-touch-icon" href="https://cdn-icons-png.flaticon.com/512/3330/3330422.png" />
+  <link rel="apple-touch-icon" href="/icon.png" />
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
 
-  <!-- html2pdf for client-side PDF export -->
+  <!-- Chart.js & html2pdf via CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+
+  <!-- Apply saved theme immediately before paint to prevent flash -->
+  <script>
+    (function () {
+      if (localStorage.getItem('theme') === 'dark') {
+        document.documentElement.setAttribute('data-theme', 'dark');
+      }
+    })();
+  </script>
 
   <style>
     /* ============================================================
-       DESIGN TOKENS
+       DESIGN TOKENS (LIGHT & DARK)
     ============================================================ */
     :root {
       --bg:          #F9F7F4;
       --surface:     #FFFFFF;
       --border:      #DDD9D2;
-      --border-lt:   #E8E5E0;
+      --border-lt:   #EAE6DF;
       --text-1:      #1C1C1C;
       --text-2:      #5A5A5A;
       --text-3:      #8A8580;
@@ -36,13 +46,59 @@
       --accent-h:    #145249;
       --accent-lt:   #F0F7F5;
       --accent-lt2:  #EAF4F1;
-      --danger:      #8B1A1A;
+      --danger:      #B91C1C;
       --tab-track:   #EAE7E1;
-      --sidebar-w:   280px;
-      --header-h:    64px;
-      --radius-sm:   6px;
-      --radius-md:   10px;
-      --radius-lg:   14px;
+      --dropdown-bg: #FFFFFF;
+      --radius-sm:   8px;
+      --radius-md:   12px;
+      --radius-lg:   16px;
+      --shadow-sm:   0 2px 8px rgba(0, 0, 0, 0.04);
+      --shadow-md:   0 8px 28px rgba(0, 0, 0, 0.06);
+    }
+
+    [data-theme="dark"] {
+      --bg:          #121212;
+      --surface:     #1E1E1E;
+      --border:      #333333;
+      --border-lt:   #2A2A2A;
+      --text-1:      #F5F5F5;
+      --text-2:      #A0A0A0;
+      --text-3:      #7A7A7A;
+      --accent:      #2DD4BF;
+      --accent-h:    #14B8A6;
+      --accent-lt:   rgba(45, 212, 191, 0.12);
+      --accent-lt2:  rgba(45, 212, 191, 0.18);
+      --danger:      #F87171;
+      --tab-track:   #262626;
+      --dropdown-bg: #1E1E1E;
+      --shadow-sm:   0 2px 8px rgba(0, 0, 0, 0.28);
+      --shadow-md:   0 8px 28px rgba(0, 0, 0, 0.38);
+    }
+
+    [data-theme="dark"] #upload-label,
+    [data-theme="dark"] .btn-primary,
+    [data-theme="dark"] .btn-profile,
+    [data-theme="dark"] .draft-generate-btn,
+    [data-theme="dark"] .btn-modal-send,
+    [data-theme="dark"] .btn-listen:hover,
+    [data-theme="dark"] .btn-email-doc:hover,
+    [data-theme="dark"] #user-avatar,
+    [data-theme="dark"] .dropdown-avatar-lg {
+      color: #0F172A;
+    }
+
+    [data-theme="dark"] .inline-error,
+    [data-theme="dark"] .modal-error {
+      background: rgba(248, 113, 113, 0.12);
+      border-color: rgba(248, 113, 113, 0.35);
+    }
+
+    [data-theme="dark"] input,
+    [data-theme="dark"] select,
+    [data-theme="dark"] textarea {
+      background: var(--bg);
+      color: var(--text-1);
+      border-color: var(--border);
     }
 
     /* ============================================================
@@ -53,16 +109,12 @@
     html { font-size: 15px; -webkit-font-smoothing: antialiased; }
 
     body {
-      font-family: 'Inter', system-ui, sans-serif;
-      background: var(--bg);
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: var(--bg);
       color: var(--text-1);
       line-height: 1.6;
-      /* Full-height locked two-column layout */
-      display: flex;
-      height: 100vh;
-      overflow: hidden;
+      min-height: 100vh;
       margin: 0;
-      /* Hide until auth check passes */
       visibility: hidden;
     }
     body.ready { visibility: visible; }
@@ -72,214 +124,128 @@
     button { font-family: inherit; cursor: pointer; border: none; background: none; }
     input, select, textarea { font-family: inherit; font-size: inherit; }
 
-    /* ============================================================
-       PROGRESS BAR
-    ============================================================ */
+    /* ---- Top loading progress bar ---- */
     #progress-bar {
       position: fixed;
-      top: 0; left: 0;
-      height: 2px;
+      top: 0;
+      left: 0;
+      height: 2.5px;
       width: 0%;
       background: var(--accent);
       z-index: 9999;
-      transition: width .3s ease, opacity .4s ease;
       opacity: 0;
+      transition: width .35s ease, opacity .25s ease;
     }
     #progress-bar.active { opacity: 1; }
 
     /* ============================================================
-       LEFT SIDEBAR
+       1. TOP NAVIGATION BAR (72px)
     ============================================================ */
-    #sidebar {
-      width: var(--sidebar-w);
-      flex-shrink: 0;
+    #top-nav {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      height: 72px;
       background: var(--surface);
-      border-right: 1px solid var(--border);
-      display: flex;
-      flex-direction: column;
-      height: 100vh;
-      overflow: hidden;
+      border-bottom: 1px solid var(--border);
     }
 
-    /* Sidebar: logo area */
-    .sidebar-logo {
+    .top-nav-inner {
+      max-width: 1200px;
+      width: 100%;
+      height: 100%;
+      margin: 0 auto;
+      padding: 0 32px;
       display: flex;
       align-items: center;
-      gap: 10px;
-      padding: 0 20px;
-      height: var(--header-h);
-      border-bottom: 1px solid var(--border);
-      flex-shrink: 0;
+      justify-content: space-between;
+      gap: 20px;
+      position: relative;
     }
 
-    .sidebar-logo-text {
-      font-size: .9375rem;
+    .nav-logo {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 1.0625rem;
       font-weight: 700;
-      letter-spacing: -0.4px;
+      letter-spacing: -0.02em;
+      color: var(--text-1);
+      text-decoration: none;
+      flex-shrink: 0;
+    }
+    .nav-logo:hover { text-decoration: none; }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .nav-tab-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 8px 14px;
+      border-radius: var(--radius-sm);
+      font-size: .875rem;
+      font-weight: 500;
+      color: var(--text-2);
+      background: transparent;
+      transition: background .15s ease, color .15s ease;
+      white-space: nowrap;
+    }
+    .nav-tab-btn:hover:not(.active) {
+      background: var(--bg);
       color: var(--text-1);
     }
-
-    /* Sidebar: document section */
-    .sidebar-docs {
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      overflow: hidden;
-      padding-top: 20px;
-    }
-
-    .sidebar-section-label {
-      padding: 0 20px 10px;
-      font-size: .625rem;
-      font-weight: 600;
-      letter-spacing: .08em;
-      text-transform: uppercase;
-      color: var(--text-3);
-    }
-
-    #doc-list {
-      list-style: none;
-      flex: 1;
-      overflow-y: auto;
-      padding: 0 10px 8px;
-    }
-
-    /* Empty state */
-    .doc-empty {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      padding: 32px 20px;
-      gap: 10px;
-      text-align: center;
-    }
-
-    .doc-empty-icon {
-      width: 44px;
-      height: 44px;
-      background: var(--bg);
-      border: 1px dashed var(--border);
-      border-radius: 10px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      color: var(--text-3);
-    }
-
-    .doc-empty span {
-      font-size: .8125rem;
-      color: var(--text-3);
-      line-height: 1.6;
-    }
-
-    /* Document items */
-    .doc-item {
-      display: flex;
-      align-items: center;
-      gap: 9px;
-      padding: 8px 10px;
-      font-size: .8125rem;
-      color: var(--text-2);
-      cursor: pointer;
-      border-radius: var(--radius-sm);
-      border-left: 2px solid transparent;
-      transition: background .12s ease, color .12s ease, border-color .12s ease;
-      word-break: break-all;
-    }
-    .doc-item:hover { background: var(--bg); color: var(--text-1); }
-    .doc-item.selected {
-      background: var(--accent-lt);
-      border-left-color: var(--accent);
+    .nav-tab-btn.active {
+      background: var(--accent-lt2);
       color: var(--accent);
-      font-weight: 500;
+      font-weight: 600;
     }
 
-    /* Sidebar: upload footer */
-    .sidebar-footer {
-      padding: 16px 20px;
-      border-top: 1px solid var(--border);
+    .nav-right {
+      display: flex;
+      align-items: center;
+      gap: 14px;
       flex-shrink: 0;
     }
 
     #upload-label {
-      display: flex;
+      display: inline-flex;
       align-items: center;
-      justify-content: center;
       gap: 8px;
-      width: 100%;
-      padding: 11px 16px;
+      padding: 9px 16px;
       background: var(--accent);
-      color: #fff;
-      border-radius: var(--radius-md);
-      font-size: .875rem;
+      color: #FFFFFF;
+      border-radius: var(--radius-sm);
+      font-size: .8125rem;
       font-weight: 600;
       cursor: pointer;
-      box-shadow: 0 4px 14px rgba(26, 107, 90, 0.25);
-      transition: background .15s ease, box-shadow .2s ease, transform .15s ease;
+      box-shadow: 0 3px 12px rgba(26, 107, 90, 0.22);
+      transition: background .15s ease, transform .15s ease, box-shadow .15s ease;
+      white-space: nowrap;
     }
     #upload-label:hover {
       background: var(--accent-h);
-      box-shadow: 0 6px 20px rgba(26, 107, 90, 0.35);
       transform: translateY(-1px);
+      box-shadow: 0 6px 18px rgba(26, 107, 90, 0.3);
     }
     #file-input { display: none; }
-
-    #upload-status {
-      margin-top: 8px;
-      font-size: .75rem;
-      color: var(--text-3);
-      min-height: 16px;
-      text-align: center;
-      line-height: 1.4;
-    }
-    #upload-status.error   { color: var(--danger); }
-    #upload-status.success { color: var(--accent); }
-
-    /* ============================================================
-       RIGHT MAIN CONTENT
-    ============================================================ */
-    #main-content {
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      overflow: hidden;
-      min-width: 0;
-    }
-
-    /* Header bar */
-    #site-header {
-      position: relative;
-      z-index: 50;
-      flex-shrink: 0;
-      height: var(--header-h);
-      background: var(--surface);
-      border-bottom: 1px solid var(--border);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 0 32px;
-    }
-
-    .header-title {
-      font-size: 1rem;
-      font-weight: 600;
-      color: var(--text-1);
-      letter-spacing: -0.2px;
-    }
 
     #header-user {
       display: flex;
       align-items: center;
-      gap: 10px;
-      padding: 6px 10px;
+      gap: 9px;
+      padding: 5px 9px;
       border-radius: 10px;
       cursor: pointer;
       user-select: none;
       transition: background .15s ease;
     }
     #header-user:hover {
-      background: #F9F7F4;
+      background: var(--bg);
     }
 
     #user-avatar {
@@ -287,14 +253,13 @@
       height: 34px;
       border-radius: 50%;
       background: var(--accent);
-      color: #fff;
+      color: #FFFFFF;
       font-size: .75rem;
       font-weight: 700;
       display: flex;
       align-items: center;
       justify-content: center;
       flex-shrink: 0;
-      letter-spacing: 0;
       overflow: hidden;
     }
     #user-avatar img {
@@ -306,7 +271,11 @@
     #user-name {
       font-size: .875rem;
       font-weight: 500;
-      color: var(--text-2);
+      color: var(--text-1);
+      max-width: 120px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
     }
 
     .header-chevron {
@@ -317,6 +286,17 @@
     #header-user[aria-expanded="true"] .header-chevron {
       transform: rotate(180deg);
     }
+
+    #mobile-menu-btn {
+      display: none;
+      align-items: center;
+      justify-content: center;
+      width: 36px;
+      height: 36px;
+      border-radius: var(--radius-sm);
+      color: var(--text-1);
+    }
+    #mobile-menu-btn:hover { background: var(--bg); }
 
     /* ============================================================
        PROFILE DROPDOWN POPOVER
@@ -332,12 +312,13 @@
       top: calc(100% + 8px);
       right: 32px;
       width: 260px;
-      background: #FFFFFF;
-      border: 1px solid #DDD9D2;
+      background-color: var(--dropdown-bg);
+      border: 1px solid var(--border);
       border-radius: 12px;
       box-shadow: 0 4px 24px rgba(0, 0, 0, 0.12);
       z-index: 200;
       overflow: hidden;
+      color: var(--text-1);
     }
     #profile-dropdown.show {
       display: block;
@@ -354,7 +335,7 @@
       width: 54px;
       height: 54px;
       border-radius: 50%;
-      background: #1A6B5A;
+      background: var(--accent);
       color: #FFFFFF;
       font-size: 1.25rem;
       font-weight: 700;
@@ -374,20 +355,18 @@
     .dropdown-user-name {
       font-size: .9375rem;
       font-weight: 700;
-      color: #1C1C1C;
+      color: var(--text-1);
       margin-bottom: 2px;
       word-break: break-word;
     }
 
     .dropdown-user-email {
       font-size: .75rem;
-      color: #8A8580;
+      color: var(--text-2);
       word-break: break-all;
     }
 
-    .dropdown-menu-list {
-      padding: 6px 0;
-    }
+    .dropdown-menu-list { padding: 6px 0; }
 
     .dropdown-item {
       width: 100%;
@@ -400,14 +379,12 @@
       border: none;
       font-size: .8125rem;
       font-weight: 500;
-      color: #1C1C1C;
+      color: var(--text-1);
       cursor: pointer;
       text-align: left;
       transition: background .12s ease, color .12s ease;
     }
-    .dropdown-item:hover {
-      background: #F9F7F4;
-    }
+    .dropdown-item:hover { background: var(--bg); }
 
     .dropdown-item-left {
       display: flex;
@@ -415,29 +392,26 @@
       gap: 10px;
       min-width: 0;
     }
-    .dropdown-item-left svg {
-      color: #5A5A5A;
-      flex-shrink: 0;
-    }
+    .dropdown-item-left svg { color: var(--text-2); flex-shrink: 0; }
 
     .dropdown-item-right {
       display: inline-flex;
       align-items: center;
       gap: 4px;
       font-size: .75rem;
-      color: #8A8580;
+      color: var(--text-2);
       flex-shrink: 0;
     }
 
-    /* Visual toggle switch for Dark Mode */
     .toggle-switch {
       width: 34px;
       height: 19px;
-      background: #DDD9D2;
+      background: var(--border);
       border-radius: 999px;
       position: relative;
       transition: background .2s ease;
       flex-shrink: 0;
+      cursor: pointer;
     }
     .toggle-switch::after {
       content: '';
@@ -451,10 +425,12 @@
       box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
       transition: transform .2s ease;
     }
-    body.dark-mode .toggle-switch {
-      background: #1A6B5A;
+    [data-theme="dark"] .toggle-switch,
+    .toggle-switch.active {
+      background: var(--accent);
     }
-    body.dark-mode .toggle-switch::after {
+    [data-theme="dark"] .toggle-switch::after,
+    .toggle-switch.active::after {
       transform: translateX(15px);
     }
 
@@ -462,170 +438,445 @@
       border-top: 1px solid var(--border-lt);
       padding: 6px 0;
     }
-    .dropdown-item.danger {
-      color: #B91C1C;
-      font-weight: 600;
-    }
-    .dropdown-item.danger svg {
-      color: #B91C1C;
-    }
-    .dropdown-item.danger:hover {
-      background: #FDF2F2;
-    }
-
-    /* Subtle dark-mode class support when toggled */
-    body.dark-mode {
-      --bg: #141615;
-      --surface: #1C1F1E;
-      --text-1: #F3F2EE;
-      --text-2: #C2BFB8;
-      --text-3: #8D8982;
-      --border: #2C302E;
-      --border-lt: #252927;
-      --tab-track: #232625;
-    }
-
-    /* Scrollable content body */
-    .content-body {
-      flex: 1;
-      overflow-y: auto;
-      padding: 36px 40px;
-    }
-
-    /* Inner max-width wrapper */
-    .content-inner {
-      max-width: 820px;
-      width: 100%;
-      margin: 0 auto;
-    }
+    .dropdown-item.danger { color: var(--danger); font-weight: 600; }
+    .dropdown-item.danger svg { color: var(--danger); }
+    .dropdown-item.danger:hover { background: rgba(248, 113, 113, 0.12); }
 
     /* ============================================================
-       SEGMENTED TAB CONTROL (Pill style)
+       SECONDARY HEADER BAR
     ============================================================ */
-    .tab-track {
-      display: inline-flex;
-      background: var(--tab-track);
-      border-radius: 10px;
-      padding: 4px;
-      margin-bottom: 28px;
+    #sub-header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border-lt);
     }
 
-    .tab-btn {
+    .sub-header-inner {
+      max-width: 1200px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 14px 32px;
       display: flex;
       align-items: center;
-      gap: 7px;
-      padding: 8px 18px;
-      font-size: .875rem;
-      font-weight: 500;
-      color: var(--text-3);
-      background: transparent;
-      border: none;
-      border-radius: 7px;
-      cursor: pointer;
-      transition: background .18s ease, color .18s ease, box-shadow .18s ease;
-      white-space: nowrap;
-    }
-    .tab-btn:hover:not(.active) { color: var(--text-2); }
-    .tab-btn.active {
-      background: var(--surface);
-      color: var(--accent);
-      font-weight: 600;
-      box-shadow: 0 1px 4px rgba(0,0,0,.08), 0 0 0 1px rgba(0,0,0,.04);
+      justify-content: space-between;
+      gap: 16px;
     }
 
-    /* Tab panels */
+    .sub-header-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .back-home-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: .8125rem;
+      font-weight: 500;
+      color: var(--text-2);
+      padding: 5px 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--bg);
+      transition: border-color .15s ease, color .15s ease;
+    }
+    .back-home-link:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    .sub-header-title {
+      font-size: 1rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--text-1);
+    }
+
+    #upload-status {
+      font-size: .8125rem;
+      color: var(--text-2);
+      font-weight: 500;
+    }
+    #upload-status.error   { color: var(--danger); }
+    #upload-status.success { color: var(--accent); }
+
+    /* ============================================================
+       MAIN CENTERED CONTAINER
+    ============================================================ */
+    .main-container {
+      max-width: 1200px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 32px;
+    }
+
     .tab-panel { display: none; }
     .tab-panel.active { display: block; }
 
     /* ============================================================
-       FORM ELEMENTS
+       SHARED FORM CONTROLS & BUTTONS
     ============================================================ */
-    .field-group { margin-bottom: 18px; }
+    .field-group { display: flex; flex-direction: column; gap: 6px; }
 
     .field-label {
-      display: block;
-      font-size: .8125rem;
-      font-weight: 500;
-      color: var(--text-1);
-      margin-bottom: 7px;
+      font-size: .6875rem;
+      font-weight: 600;
+      letter-spacing: .06em;
+      text-transform: uppercase;
+      color: var(--text-3);
     }
 
     .field-row {
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 16px;
-      margin-bottom: 20px;
+      margin-bottom: 18px;
     }
 
     input[type="text"],
+    input[type="email"],
     select,
     textarea {
       width: 100%;
-      padding: 10px 14px;
-      background: var(--surface);
+      padding: 11px 14px;
       border: 1px solid var(--border);
-      border-radius: var(--radius-md);
+      border-radius: var(--radius-sm);
+      background: var(--surface);
       color: var(--text-1);
       font-size: .9375rem;
-      box-shadow: 0 2px 4px rgba(0,0,0,.02);
       transition: border-color .15s ease, box-shadow .15s ease;
+      outline: none;
     }
     input[type="text"]:focus,
+    input[type="email"]:focus,
     select:focus,
     textarea:focus {
-      outline: none;
       border-color: var(--accent);
-      box-shadow: 0 0 0 3px rgba(26, 107, 90, 0.1);
+      box-shadow: 0 0 0 3px rgba(26, 107, 90, 0.14);
     }
+    textarea { resize: vertical; line-height: 1.65; }
 
-    textarea {
-      resize: vertical;
-      min-height: 100px;
-      line-height: 1.65;
-    }
-
-    select {
-      appearance: none;
-      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 256 256'%3E%3Cpath fill='%235A5A5A' d='m213.66 101.66-80 80a8 8 0 0 1-11.32 0l-80-80a8 8 0 0 1 11.32-11.32L128 164.69l74.34-74.35a8 8 0 0 1 11.32 11.32Z'/%3E%3C/svg%3E");
-      background-repeat: no-repeat;
-      background-position: right 12px center;
-      padding-right: 36px;
-      cursor: pointer;
-    }
-
-    /* Primary action button */
     .btn-primary {
       display: inline-flex;
       align-items: center;
       gap: 8px;
-      padding: 12px 24px;
+      padding: 11px 22px;
       background: var(--accent);
-      color: #fff;
-      border: none;
-      border-radius: var(--radius-md);
-      font-size: .9375rem;
+      color: #FFFFFF;
+      border-radius: var(--radius-sm);
+      font-size: .875rem;
       font-weight: 600;
-      cursor: pointer;
-      box-shadow: 0 4px 14px rgba(26, 107, 90, 0.25);
-      transition: background .15s ease, transform .2s ease, box-shadow .2s ease;
+      transition: background .15s ease, transform .15s ease, box-shadow .15s ease;
+      white-space: nowrap;
+      box-shadow: 0 3px 10px rgba(26, 107, 90, 0.2);
     }
     .btn-primary:hover:not(:disabled) {
       background: var(--accent-h);
       transform: translateY(-1px);
-      box-shadow: 0 6px 20px rgba(26, 107, 90, 0.35);
     }
-    .btn-primary:disabled { opacity: .5; cursor: not-allowed; transform: none; }
+    .btn-primary:disabled { opacity: .55; cursor: not-allowed; transform: none; }
+
+    .btn-spinner {
+      width: 14px;
+      height: 14px;
+      border: 2px solid rgba(255, 255, 255, 0.35);
+      border-top-color: #FFFFFF;
+      border-radius: 50%;
+      animation: spin 0.75s linear infinite;
+      flex-shrink: 0;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .inline-error {
+      display: none;
+      margin-top: 12px;
+      padding: 11px 16px;
+      background: #FDF2F2;
+      border: 1px solid #E8BFBF;
+      border-radius: var(--radius-sm);
+      font-size: .875rem;
+      color: var(--danger);
+    }
 
     /* ============================================================
-       Q&A SECTION
+       2. OVERVIEW TAB (ANALYTICS DASHBOARD)
     ============================================================ */
-    .qa-form-card {
+    .overview-header-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 24px;
+      flex-wrap: wrap;
+    }
+
+    .overview-greeting {
+      font-size: 1.625rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--text-1);
+      margin-bottom: 2px;
+    }
+
+    .overview-date {
+      font-size: .875rem;
+      color: var(--text-2);
+    }
+
+    .range-pills {
+      display: inline-flex;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 4px;
+      gap: 4px;
+    }
+
+    .range-pill {
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: .8125rem;
+      font-weight: 500;
+      color: var(--text-2);
+      transition: background .15s ease, color .15s ease;
+    }
+    .range-pill:hover:not(.active) { color: var(--text-1); }
+    .range-pill.active {
+      background: var(--accent);
+      color: #FFFFFF;
+      font-weight: 600;
+    }
+    [data-theme="dark"] .range-pill.active {
+      color: #0F172A;
+    }
+
+    /* 4-Column Stat Cards (icon circle left, number + label right) */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 18px;
+      margin-bottom: 24px;
+    }
+
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 20px 22px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .stat-icon-circle {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      background: var(--accent-lt2);
+      color: var(--accent);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .stat-content { min-width: 0; }
+
+    .stat-value {
+      font-size: 1.75rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--text-1);
+      line-height: 1.1;
+      margin-bottom: 3px;
+    }
+
+    .stat-label {
+      font-size: .8125rem;
+      font-weight: 500;
+      color: var(--text-2);
+    }
+
+    /* Charts Section (2-Column Grid) */
+    .charts-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 24px;
+      margin-bottom: 24px;
+    }
+
+    .chart-card {
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--radius-lg);
       padding: 24px;
-      box-shadow: 0 2px 8px rgba(0,0,0,.03);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .chart-card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 18px;
+    }
+
+    .chart-card-title {
+      font-size: 1rem;
+      font-weight: 600;
+      color: var(--text-1);
+    }
+
+    .chart-card-badge {
+      font-size: .75rem;
+      font-weight: 600;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: var(--accent-lt2);
+      color: var(--accent);
+    }
+
+    .chart-canvas-wrap {
+      position: relative;
+      height: 250px;
+      width: 100%;
+    }
+
+    /* Recent Documents Card */
+    .recent-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+    }
+
+    .recent-card-head {
+      padding: 18px 24px;
+      border-bottom: 1px solid var(--border-lt);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .recent-card-title {
+      font-size: .9375rem;
+      font-weight: 600;
+      color: var(--text-1);
+    }
+
+    .recent-doc-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 14px 24px;
+      border-bottom: 1px solid var(--border-lt);
+      transition: background .12s ease;
+    }
+    .recent-doc-item:last-child { border-bottom: none; }
+    .recent-doc-item:hover { background: var(--bg); }
+
+    .recent-doc-icon {
+      width: 36px;
+      height: 36px;
+      background: var(--accent-lt2);
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--accent);
+      flex-shrink: 0;
+    }
+
+    .recent-doc-name {
+      flex: 1;
+      font-size: .875rem;
+      font-weight: 500;
+      color: var(--text-1);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .recent-doc-meta { font-size: .75rem; color: var(--text-3); }
+
+    .btn-view-doc {
+      padding: 6px 14px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: .75rem;
+      font-weight: 600;
+      color: var(--text-2);
+      background: var(--surface);
+      transition: border-color .15s ease, color .15s ease, background .15s ease;
+      flex-shrink: 0;
+    }
+    .btn-view-doc:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+      background: var(--accent-lt);
+    }
+
+    .recent-docs-empty {
+      padding: 28px 24px;
+      text-align: center;
+      color: var(--text-3);
+      font-size: .875rem;
+    }
+
+    /* ============================================================
+       3. ASK A QUESTION TAB (CENTERED CONTAINER)
+    ============================================================ */
+    .qa-centered-wrap {
+      max-width: 820px;
+      margin: 0 auto;
+    }
+
+    .qa-form-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 28px;
+      box-shadow: var(--shadow-sm);
       margin-bottom: 24px;
+    }
+
+    .textarea-mic-wrap { position: relative; }
+    .textarea-mic-wrap textarea { padding-right: 52px; }
+
+    .btn-mic {
+      position: absolute;
+      right: 12px;
+      bottom: 12px;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 1px solid rgba(26, 107, 90, 0.25);
+      background: var(--accent-lt2);
+      color: var(--accent);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: background .18s ease, color .18s ease, transform .15s ease;
+    }
+    .btn-mic:hover {
+      background: var(--accent);
+      color: #FFFFFF;
+      transform: scale(1.05);
+    }
+    [data-theme="dark"] .btn-mic:hover { color: #0F172A; }
+
+    .btn-mic.listening {
+      background: #DC2626;
+      color: #FFFFFF;
+      border-color: #DC2626;
+      animation: mic-pulse 1.4s ease-in-out infinite;
+    }
+    @keyframes mic-pulse {
+      0%   { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.55); }
+      70%  { box-shadow: 0 0 0 10px rgba(220, 38, 38, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0); }
     }
 
     .action-row {
@@ -634,11 +885,7 @@
       gap: 12px;
       margin-top: 16px;
     }
-
-    .action-row select {
-      flex: 1;
-      max-width: 280px;
-    }
+    .action-row select { flex: 1; max-width: 300px; }
 
     /* Answer card */
     @keyframes fadeIn {
@@ -676,8 +923,8 @@
       gap: 7px;
       padding: 5px 12px;
       border-radius: 999px;
-      background: #EAF4F1;
-      color: #1A6B5A;
+      background: var(--accent-lt2);
+      color: var(--accent);
       font-size: .6875rem;
       font-weight: 700;
       letter-spacing: .08em;
@@ -688,52 +935,10 @@
       width: 6px;
       height: 6px;
       border-radius: 50%;
-      background: #1A6B5A;
+      background: var(--accent);
       flex-shrink: 0;
     }
 
-    /* ---- Voice Input (Mic button inside textarea) ---- */
-    .textarea-mic-wrap {
-      position: relative;
-    }
-    .textarea-mic-wrap textarea {
-      padding-right: 50px;
-    }
-    .btn-mic {
-      position: absolute;
-      right: 12px;
-      bottom: 12px;
-      width: 34px;
-      height: 34px;
-      border-radius: 50%;
-      border: 1px solid rgba(26, 107, 90, 0.22);
-      background: #EAF4F1;
-      color: var(--accent);
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      transition: background .18s ease, color .18s ease, border-color .18s ease, transform .15s ease;
-    }
-    .btn-mic:hover {
-      background: var(--accent);
-      color: #FFFFFF;
-      border-color: var(--accent);
-      transform: scale(1.05);
-    }
-    .btn-mic.listening {
-      background: #DC2626;
-      color: #FFFFFF;
-      border-color: #DC2626;
-      animation: mic-pulse 1.4s ease-in-out infinite;
-    }
-    @keyframes mic-pulse {
-      0%   { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.55); }
-      70%  { box-shadow: 0 0 0 10px rgba(220, 38, 38, 0); }
-      100% { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0); }
-    }
-
-    /* ---- Voice Output (Listen ghost button in answer header) ---- */
     .btn-listen {
       margin-left: auto;
       display: inline-flex;
@@ -741,18 +946,16 @@
       gap: 6px;
       padding: 6px 14px;
       border-radius: 20px;
-      border: 1px solid #1A6B5A;
+      border: 1px solid var(--accent);
       background: transparent;
-      color: #1A6B5A;
+      color: var(--accent);
       font-size: .75rem;
       font-weight: 600;
-      cursor: pointer;
-      transition: background .18s ease, color .18s ease, border-color .18s ease, transform .15s ease;
+      transition: background .18s ease, color .18s ease, transform .15s ease;
     }
     .btn-listen:hover {
-      background: #1A6B5A;
+      background: var(--accent);
       color: #FFFFFF;
-      border-color: #1A6B5A;
       transform: translateY(-1px);
     }
     .btn-listen.speaking {
@@ -764,21 +967,17 @@
     #answer-text {
       font-size: 1.05rem;
       line-height: 1.8;
-      color: #333;
+      color: var(--text-1);
       white-space: pre-wrap;
     }
-    #answer-text strong {
-      color: #1C1C1C;
-      font-weight: 600;
-    }
+    #answer-text strong { color: var(--text-1); font-weight: 600; }
 
-    /* Citations collapsible & grid cards */
     details.citations-panel {
       border: 1px solid var(--border);
       border-radius: 12px;
       overflow: hidden;
       background: var(--surface);
-      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.03);
+      box-shadow: var(--shadow-sm);
     }
 
     summary.citations-summary {
@@ -794,10 +993,7 @@
       background: var(--bg);
       transition: background .15s ease, color .15s ease;
     }
-    summary.citations-summary:hover {
-      background: #F0EDE8;
-      color: #1C1C1C;
-    }
+    summary.citations-summary:hover { color: var(--text-1); }
     details.citations-panel[open] summary.citations-summary {
       border-bottom: 1px solid var(--border);
     }
@@ -814,11 +1010,10 @@
     }
 
     .citation-item {
-      background: #F9F7F4;
+      background: var(--bg);
       padding: 16px;
       border-radius: 8px;
-      border: 1px solid #DDD9D2;
-      margin-top: 0;
+      border: 1px solid var(--border);
       font-size: .8125rem;
       display: flex;
       flex-direction: column;
@@ -833,7 +1028,7 @@
     }
 
     .citation-file-icon {
-      color: #1A6B5A;
+      color: var(--accent);
       flex-shrink: 0;
       display: inline-flex;
       align-items: center;
@@ -841,14 +1036,14 @@
 
     .citation-file {
       font-weight: 700;
-      color: #1C1C1C;
+      color: var(--text-1);
       word-break: break-word;
     }
 
     .citation-badge {
       padding: 2px 8px;
       border-radius: 20px;
-      border: 1px solid #DDD9D2;
+      border: 1px solid var(--border);
       color: var(--text-2);
       font-size: .6875rem;
       font-weight: 600;
@@ -862,520 +1057,23 @@
       background: var(--surface);
       border-radius: 0 6px 6px 0;
       padding: 10px 12px;
-      border-left: 3px solid #1A6B5A;
+      border-left: 3px solid var(--accent);
     }
 
     /* ============================================================
-       LAWYER SECTION
+       4. DRAFT DOCUMENT TAB (CENTERED)
     ============================================================ */
-    .lawyer-form-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-lg);
-      padding: 24px;
-      box-shadow: 0 2px 8px rgba(0,0,0,.03);
-      margin-bottom: 24px;
+    .draft-centered-wrap {
+      max-width: 860px;
+      margin: 0 auto;
     }
 
-    #lawyer-results {
-      display: none;
-      margin-top: 4px;
-    }
-
-    .results-header {
-      font-size: .875rem;
-      color: var(--text-2);
-      margin-bottom: 14px;
-    }
-    .results-header strong { color: var(--text-1); }
-
-    .data-table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: .875rem;
-      background: var(--surface);
-      border-radius: var(--radius-lg);
-      overflow: hidden;
-      box-shadow: 0 4px 12px rgba(0,0,0,.03);
-      border: 1px solid var(--border);
-    }
-
-    .data-table th {
-      text-align: left;
-      padding: 12px 16px;
-      background: var(--bg);
-      font-size: .625rem;
-      font-weight: 700;
-      letter-spacing: .07em;
-      text-transform: uppercase;
-      color: var(--text-3);
-      border-bottom: 1px solid var(--border);
-    }
-
-    .data-table th.sortable {
-      cursor: pointer;
-      user-select: none;
-      transition: color .15s ease, background-color .15s ease;
-    }
-    .data-table th.sortable:hover {
-      color: var(--accent);
-      background: #f0f7f5;
-    }
-    .data-table th.sortable.sorted {
-      color: var(--accent);
-    }
-    .th-content {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-    }
-    .sort-icon-wrap {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      width: 14px;
-      height: 14px;
-      color: var(--text-3);
-      opacity: 0.5;
-      transition: opacity .15s ease, color .15s ease;
-      flex-shrink: 0;
-    }
-    .data-table th.sortable:hover .sort-icon-wrap {
-      opacity: 0.85;
-      color: var(--accent);
-    }
-    .data-table th.sortable.sorted .sort-icon-wrap {
-      opacity: 1;
-      color: var(--accent);
-    }
-
-    .data-table td {
-      padding: 13px 16px;
-      color: var(--text-1);
-      border-bottom: 1px solid var(--border-lt);
-      vertical-align: middle;
-    }
-
-    .data-table tr:last-child td { border-bottom: none; }
-    .data-table tbody tr { transition: background .1s ease; }
-    .data-table tbody tr:hover td { background: var(--bg); }
-
-    /* Profile teal button */
-    .btn-profile {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      padding: 5px 12px;
-      background: var(--accent);
-      color: #fff;
-      border-radius: var(--radius-sm);
-      font-size: .75rem;
-      font-weight: 600;
-      text-decoration: none;
-      transition: background .15s ease, transform .15s ease;
-    }
-    .btn-profile:hover {
-      background: var(--accent-h);
-      transform: translateY(-1px);
-      text-decoration: none;
-      color: #fff;
-    }
-
-    .rating-val { font-weight: 600; }
-
-    .practice-tags { display: flex; flex-wrap: wrap; gap: 4px; }
-    .practice-tag {
-      padding: 2px 8px;
-      background: var(--accent-lt2);
-      color: var(--accent);
-      border-radius: 20px;
-      font-size: .6875rem;
-      font-weight: 500;
-    }
-
-    #lawyer-empty {
-      display: none;
-      padding: 32px 0;
-      color: var(--text-3);
-      font-size: .9rem;
-      text-align: center;
-    }
-
-    /* ============================================================
-       INLINE ERRORS
-    ============================================================ */
-    .inline-error {
-      display: none;
-      margin-top: 12px;
-      padding: 11px 16px;
-      background: #FDF2F2;
-      border: 1px solid #E8BFBF;
-      border-radius: var(--radius-sm);
-      font-size: .875rem;
-      color: var(--danger);
-    }
-
-    /* ============================================================
-       CUSTOM SCROLLBARS
-    ============================================================ */
-    ::-webkit-scrollbar { width: 5px; }
-    ::-webkit-scrollbar-track { background: transparent; }
-    ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 20px; }
-    ::-webkit-scrollbar-thumb:hover { background: #C8C4BC; }
-
-    /* ============================================================
-       OVERVIEW TAB
-    ============================================================ */
-    .overview-welcome { margin-bottom: 28px; }
-    .overview-greeting {
-      font-size: 1.5rem;
-      font-weight: 700;
-      letter-spacing: -0.3px;
-      color: #1C1C1C;
-      margin-bottom: 4px;
-    }
-    .overview-date { font-size: .875rem; color: #8A8580; }
-
-    .stats-grid {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 16px;
-      margin-bottom: 28px;
-    }
-    .stat-card {
-      background: #FFFFFF;
-      border: 1px solid #DDD9D2;
-      border-radius: 12px;
-      padding: 20px 22px;
-      box-shadow: 0 2px 8px rgba(0,0,0,.03);
-    }
-    .stat-label {
-      font-size: .6875rem;
-      font-weight: 600;
-      letter-spacing: .07em;
-      text-transform: uppercase;
-      color: #8A8580;
-      margin-bottom: 10px;
-    }
-    .stat-value {
-      font-size: 2rem;
-      font-weight: 700;
-      color: #1C1C1C;
-      letter-spacing: -0.5px;
-      line-height: 1;
-    }
-    .stat-sub {
-      font-size: .75rem;
-      color: #8A8580;
-      margin-top: 4px;
-    }
-
-    .overview-section-title {
-      font-size: .875rem;
-      font-weight: 600;
-      color: #1C1C1C;
-      margin-bottom: 14px;
-    }
-
-    .recent-docs-list {
-      background: #FFFFFF;
-      border: 1px solid #DDD9D2;
-      border-radius: 12px;
-      overflow: hidden;
-      box-shadow: 0 2px 8px rgba(0,0,0,.03);
-      margin-bottom: 28px;
-    }
-    .recent-doc-item {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      padding: 14px 20px;
-      border-bottom: 1px solid #E8E5E0;
-      transition: background .1s ease;
-    }
-    .recent-doc-item:last-child { border-bottom: none; }
-    .recent-doc-item:hover { background: #F9F7F4; }
-    .recent-doc-icon {
-      width: 36px; height: 36px;
-      background: #EAF4F1;
-      border-radius: 8px;
-      display: flex; align-items: center; justify-content: center;
-      color: #1A6B5A;
-      flex-shrink: 0;
-    }
-    .recent-doc-name {
-      flex: 1;
-      font-size: .875rem;
-      font-weight: 500;
-      color: #1C1C1C;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-    }
-    .recent-doc-meta { font-size: .75rem; color: #8A8580; }
-    .btn-view-doc {
-      padding: 5px 14px;
-      border: 1px solid #DDD9D2;
-      border-radius: 6px;
-      font-size: .75rem;
-      font-weight: 500;
-      color: #5A5A5A;
-      background: #FFFFFF;
-      cursor: pointer;
-      transition: border-color .15s, color .15s, background .15s;
-      flex-shrink: 0;
-    }
-    .btn-view-doc:hover { border-color: #1A6B5A; color: #1A6B5A; background: #F0F7F5; }
-    .recent-docs-empty {
-      padding: 28px 20px;
-      text-align: center;
-      color: #8A8580;
-      font-size: .875rem;
-    }
-
-    .quick-actions-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 16px;
-    }
-    .quick-action-card {
-      background: #FFFFFF;
-      border: 1px solid #DDD9D2;
-      border-radius: 12px;
-      padding: 24px;
-      cursor: pointer;
-      display: flex;
-      align-items: flex-start;
-      gap: 16px;
-      box-shadow: 0 2px 8px rgba(0,0,0,.03);
-      transition: border-color .2s ease, box-shadow .2s ease, transform .2s ease;
-      text-align: left;
-      width: 100%;
-    }
-    .quick-action-card:hover {
-      border-color: #1A6B5A;
-      box-shadow: 0 6px 20px rgba(0,0,0,.07);
-      transform: translateY(-2px);
-    }
-    .qa-icon {
-      width: 44px; height: 44px;
-      background: #EAF4F1;
-      border-radius: 10px;
-      display: flex; align-items: center; justify-content: center;
-      color: #1A6B5A;
-      flex-shrink: 0;
-    }
-    .qa-title {
-      font-size: .9375rem;
-      font-weight: 600;
-      color: #1C1C1C;
-      margin-bottom: 4px;
-    }
-    .qa-desc { font-size: .8125rem; color: #8A8580; line-height: 1.5; }
-
-    @media (max-width: 700px) {
-      .stats-grid { grid-template-columns: repeat(2, 1fr); }
-      .quick-actions-grid { grid-template-columns: 1fr; }
-    }
-
-    /* ============================================================
-       HAMBURGER BUTTON (hidden on desktop)
-    ============================================================ */
-    #hamburger-btn {
-      display: none;
-      align-items: center;
-      justify-content: center;
-      width: 36px;
-      height: 36px;
-      border: none;
-      background: transparent;
-      border-radius: var(--radius-sm);
-      cursor: pointer;
-      color: var(--text-1);
-      flex-shrink: 0;
-      transition: background .15s ease;
-    }
-    #hamburger-btn:hover { background: var(--bg); }
-
-    /* Sidebar mobile close button (hidden on desktop) */
-    .sidebar-close-btn {
-      display: none;
-      align-items: center;
-      justify-content: center;
-      width: 32px;
-      height: 32px;
-      border: none;
-      background: transparent;
-      border-radius: var(--radius-sm);
-      cursor: pointer;
-      color: var(--text-2);
-      margin-left: auto;
-      flex-shrink: 0;
-      transition: background .15s ease, color .15s ease;
-    }
-    .sidebar-close-btn:hover { background: var(--bg); color: var(--text-1); }
-
-    /* Sidebar mobile overlay */
-    #sidebar-overlay {
-      display: none;
-      position: fixed;
-      inset: 0;
-      background: rgba(28, 28, 28, 0.5);
-      backdrop-filter: blur(2px);
-      -webkit-backdrop-filter: blur(2px);
-      z-index: 99;
-    }
-
-    /* ============================================================
-       MOBILE BREAKPOINT — 768px
-    ============================================================ */
-    @media (max-width: 768px) {
-
-      /* ---- Sidebar: slide off-screen, become a drawer ---- */
-      #sidebar {
-        position: fixed;
-        top: 0;
-        left: 0;
-        height: 100vh;
-        z-index: 100;
-        transform: translateX(-100%);
-        transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
-        box-shadow: none;
-      }
-      #sidebar.sidebar-open {
-        transform: translateX(0);
-        box-shadow: 4px 0 32px rgba(0,0,0,.14);
-      }
-
-      /* Show overlay when sidebar is open */
-      #sidebar-overlay.active { display: block; }
-
-      /* Show hamburger; show close button inside sidebar */
-      #hamburger-btn      { display: flex; }
-      .sidebar-close-btn  { display: flex; }
-
-      /* ---- Main content: full width ---- */
-      #main-content { width: 100%; }
-
-      /* ---- Header: tighter padding, hamburger on left ---- */
-      #site-header {
-        padding: 0 16px;
-        gap: 12px;
-      }
-      .header-title { font-size: .9rem; }
-
-      /* Hide user name text on small screens — keep avatar + sign out */
-      #user-name { display: none; }
-      #profile-dropdown { right: 16px; }
-
-      /* ---- Content body: reduce side padding ---- */
-      .content-body { padding: 20px 16px; }
-
-      /* ---- Tabs: horizontal scroll ---- */
-      .tab-track {
-        display: flex;
-        overflow-x: auto;
-        width: 100%;
-        -webkit-overflow-scrolling: touch;
-        scrollbar-width: none;
-        border-radius: 10px;
-      }
-      .tab-track::-webkit-scrollbar { display: none; }
-      .tab-btn {
-        flex-shrink: 0;
-        padding: 8px 14px;
-        font-size: .8125rem;
-      }
-
-      /* ---- Stat cards: 1 column ---- */
-      .stats-grid {
-        grid-template-columns: 1fr 1fr;
-      }
-
-      /* ---- Quick actions: 1 column ---- */
-      .quick-actions-grid { grid-template-columns: 1fr; }
-
-      /* ---- Recent doc items: stack the meta below name ---- */
-      .recent-doc-item {
-        flex-wrap: wrap;
-        gap: 8px;
-      }
-      .recent-doc-name { min-width: 0; }
-
-      /* ---- Forms: full width inputs & buttons ---- */
-      textarea,
-      input[type="text"],
-      input[type="email"],
-      select {
-        width: 100%;
-        box-sizing: border-box;
-      }
-
-      .action-row {
-        flex-direction: column;
-        align-items: stretch;
-      }
-      .action-row select { max-width: 100%; }
-      .action-row .btn-primary { width: 100%; justify-content: center; }
-
-      .draft-generate-btn { width: 100%; justify-content: center; }
-
-      /* Lawyer form field-row: stack vertically */
-      .field-row { flex-direction: column; gap: 14px; }
-
-      /* ---- Doc paper: reduce padding ---- */
-      .doc-paper { padding: 24px 20px 20px; }
-      .doc-paper-footer { grid-template-columns: 1fr; gap: 20px; }
-
-      /* ---- Doc actions bar: stack ---- */
-      .doc-actions-bar {
-        flex-direction: column;
-        align-items: flex-start;
-        gap: 12px;
-      }
-      .doc-actions-bar > div { width: 100%; justify-content: stretch; }
-      .doc-actions-bar > div > button,
-      .btn-email-doc,
-      .btn-download-pdf { flex: 1; justify-content: center; }
-
-      /* ---- Modal: full-width on mobile ---- */
-      .modal-box {
-        margin: 16px;
-        max-width: calc(100vw - 32px);
-        padding: 24px 20px 20px;
-      }
-
-      /* ---- Toast: full width on mobile ---- */
-      #toast {
-        left: 16px;
-        right: 16px;
-        bottom: 20px;
-        min-width: unset;
-        max-width: unset;
-      }
-
-      /* ---- Lawyer results table: horizontal scroll ---- */
-      .data-table-wrap {
-        overflow-x: auto;
-        -webkit-overflow-scrolling: touch;
-      }
-    }
-
-    /* Extra-small screens (< 420px): 1 column stats */
-    @media (max-width: 420px) {
-      .stats-grid { grid-template-columns: 1fr; }
-      .tab-btn { padding: 7px 11px; font-size: .75rem; }
-    }
-
-    /* ============================================================
-       DRAFT DOCUMENT TAB
-    ============================================================ */
     .draft-form-card {
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--radius-lg);
       padding: 28px;
-      box-shadow: 0 2px 8px rgba(0,0,0,.03);
+      box-shadow: var(--shadow-sm);
       margin-bottom: 24px;
     }
 
@@ -1389,14 +1087,11 @@
     .draft-form-subtitle {
       font-size: .8125rem;
       color: var(--text-3);
-      margin-bottom: 24px;
+      margin-bottom: 22px;
       line-height: 1.5;
     }
 
-    .draft-fields {
-      display: grid;
-      gap: 18px;
-    }
+    .draft-fields { display: grid; gap: 18px; }
 
     .draft-generate-btn {
       display: inline-flex;
@@ -1404,67 +1099,23 @@
       gap: 8px;
       padding: 11px 22px;
       background: var(--accent);
-      color: #fff;
-      border: none;
+      color: #FFFFFF;
       border-radius: var(--radius-sm);
       font-size: .875rem;
       font-weight: 600;
-      cursor: pointer;
-      letter-spacing: .01em;
       transition: background .2s ease, transform .15s ease, box-shadow .2s ease;
-      box-shadow: 0 4px 12px rgba(26,107,90,.22);
-      margin-top: 6px;
+      box-shadow: 0 4px 12px rgba(26, 107, 90, 0.22);
+      margin-top: 4px;
     }
     .draft-generate-btn:hover:not(:disabled) {
       background: var(--accent-h);
       transform: scale(1.02);
-      box-shadow: 0 6px 18px rgba(26,107,90,.3);
     }
-    .draft-generate-btn:disabled {
-      opacity: .65;
-      cursor: not-allowed;
-      transform: none;
-    }
+    .draft-generate-btn:disabled { opacity: .65; cursor: not-allowed; transform: none; }
 
-    /* Spinner inside button */
-    .btn-spinner {
-      width: 14px;
-      height: 14px;
-      border: 2px solid rgba(255,255,255,.35);
-      border-top-color: #fff;
-      border-radius: 50%;
-      animation: spin 0.75s linear infinite;
-      flex-shrink: 0;
-    }
-    @keyframes spin { to { transform: rotate(360deg); } }
-
-    /* ---- Generated Document Card ---- */
     #draft-output { display: none; margin-top: 4px; }
 
-    .doc-paper-wrap {
-      position: relative;
-    }
-
-    /* Layered "stacked paper" effect */
-    .doc-paper-wrap::before,
-    .doc-paper-wrap::after {
-      content: '';
-      position: absolute;
-      left: 6px;
-      right: -6px;
-      bottom: -5px;
-      height: 100%;
-      background: #e8e3d9;
-      border-radius: var(--radius-lg);
-      z-index: 0;
-    }
-    .doc-paper-wrap::after {
-      left: 12px;
-      right: -12px;
-      bottom: -10px;
-      background: #d9d4ca;
-      z-index: -1;
-    }
+    .doc-paper-wrap { position: relative; }
 
     .doc-paper {
       position: relative;
@@ -1472,29 +1123,11 @@
       background: #FDFAF5;
       border: 1px solid #D6CFBF;
       border-radius: var(--radius-lg);
-      box-shadow:
-        0 2px 4px rgba(0,0,0,.04),
-        0 8px 24px rgba(0,0,0,.08),
-        0 20px 48px rgba(0,0,0,.06);
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.08);
       padding: 40px 44px 36px;
       font-family: 'Georgia', 'Times New Roman', serif;
       overflow: hidden;
-    }
-
-    /* Subtle paper texture lines */
-    .doc-paper::before {
-      content: '';
-      position: absolute;
-      inset: 0;
-      background: repeating-linear-gradient(
-        to bottom,
-        transparent,
-        transparent 27px,
-        rgba(0,0,0,.025) 27px,
-        rgba(0,0,0,.025) 28px
-      );
-      pointer-events: none;
-      border-radius: inherit;
+      color: #2a2a2a;
     }
 
     .doc-paper-header {
@@ -1525,12 +1158,7 @@
       margin-bottom: 4px;
     }
 
-    .doc-paper-subtitle {
-      font-size: .8125rem;
-      color: #555;
-      font-style: italic;
-      letter-spacing: .02em;
-    }
+    .doc-paper-subtitle { font-size: .8125rem; color: #555; font-style: italic; }
 
     .doc-paper-meta {
       display: flex;
@@ -1543,17 +1171,8 @@
       border-bottom: 1px solid #ddd;
     }
 
-    .doc-paper-body {
-      font-size: .875rem;
-      line-height: 1.9;
-      color: #2a2a2a;
-    }
-
-    .doc-paper-body p {
-      margin-bottom: 14px;
-      text-align: justify;
-    }
-
+    .doc-paper-body { font-size: .875rem; line-height: 1.9; color: #2a2a2a; }
+    .doc-paper-body p { margin-bottom: 14px; text-align: justify; }
     .doc-paper-body .doc-clause-num {
       font-weight: 700;
       font-family: 'Inter', system-ui, sans-serif;
@@ -1587,7 +1206,6 @@
       margin-bottom: 4px;
     }
 
-    /* Actions bar below the paper */
     .doc-actions-bar {
       display: flex;
       align-items: center;
@@ -1599,10 +1217,7 @@
       border-radius: var(--radius-sm);
     }
 
-    .doc-actions-bar-left {
-      font-size: .8125rem;
-      color: var(--text-3);
-    }
+    .doc-actions-bar-left { font-size: .8125rem; color: var(--text-2); }
     .doc-actions-bar-left strong { color: var(--text-1); font-weight: 600; }
 
     .btn-download-pdf {
@@ -1612,43 +1227,151 @@
       padding: 9px 20px;
       background: #1C1C1C;
       color: #fff;
-      border: none;
       border-radius: var(--radius-sm);
       font-size: .8125rem;
       font-weight: 600;
-      cursor: pointer;
       transition: background .2s ease, transform .15s ease;
-      letter-spacing: .01em;
     }
-    .btn-download-pdf:hover {
-      background: #333;
-      transform: translateY(-1px);
-    }
+    .btn-download-pdf:hover { background: #333; transform: translateY(-1px); }
 
-    /* ---- Email button (teal outline, sits next to Download) ---- */
     .btn-email-doc {
       display: inline-flex;
       align-items: center;
       gap: 7px;
       padding: 9px 20px;
       background: transparent;
-      color: #1A6B5A;
-      border: 1.5px solid #1A6B5A;
+      color: var(--accent);
+      border: 1.5px solid var(--accent);
       border-radius: var(--radius-sm);
       font-size: .8125rem;
       font-weight: 600;
-      cursor: pointer;
       transition: background .2s ease, color .2s ease, transform .15s ease;
-      letter-spacing: .01em;
     }
     .btn-email-doc:hover {
-      background: #1A6B5A;
+      background: var(--accent);
       color: #fff;
       transform: translateY(-1px);
     }
 
     /* ============================================================
-       EMAIL MODAL
+       5. FIND A LAWYER TAB
+    ============================================================ */
+    .lawyer-form-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 28px;
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 24px;
+    }
+
+    #lawyer-results { display: none; margin-top: 4px; }
+
+    .results-header {
+      font-size: .875rem;
+      color: var(--text-2);
+      margin-bottom: 14px;
+    }
+    .results-header strong { color: var(--text-1); }
+
+    .data-table-wrap {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-md);
+      overflow-x: auto;
+    }
+
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: .875rem;
+    }
+
+    .data-table th {
+      text-align: left;
+      padding: 14px 18px;
+      background: var(--bg);
+      font-size: .6875rem;
+      font-weight: 700;
+      letter-spacing: .07em;
+      text-transform: uppercase;
+      color: var(--text-3);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .data-table th.sortable {
+      cursor: pointer;
+      user-select: none;
+      transition: color .15s ease, background-color .15s ease;
+    }
+    .data-table th.sortable:hover {
+      color: var(--accent);
+      background: var(--accent-lt);
+    }
+    .data-table th.sortable.sorted { color: var(--accent); }
+
+    .th-content { display: inline-flex; align-items: center; gap: 6px; }
+
+    .sort-icon-wrap {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 14px;
+      height: 14px;
+      color: var(--text-3);
+      opacity: 0.5;
+      transition: opacity .15s ease, color .15s ease;
+      flex-shrink: 0;
+    }
+    .data-table th.sortable:hover .sort-icon-wrap { opacity: 0.85; color: var(--accent); }
+    .data-table th.sortable.sorted .sort-icon-wrap { opacity: 1; color: var(--accent); }
+
+    .data-table td {
+      padding: 14px 18px;
+      color: var(--text-1);
+      border-bottom: 1px solid var(--border-lt);
+      vertical-align: middle;
+    }
+    .data-table tr:last-child td { border-bottom: none; }
+    .data-table tbody tr { transition: background .1s ease; }
+    .data-table tbody tr:hover td { background: var(--bg); }
+
+    .btn-profile {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 6px 12px;
+      background: var(--accent);
+      color: #fff;
+      border-radius: var(--radius-sm);
+      font-size: .75rem;
+      font-weight: 600;
+      transition: background .15s ease, transform .15s ease;
+    }
+    .btn-profile:hover { background: var(--accent-h); transform: translateY(-1px); text-decoration: none; color: #fff; }
+
+    .rating-val { font-weight: 600; }
+    .practice-tags { display: flex; flex-wrap: wrap; gap: 4px; }
+    .practice-tag {
+      padding: 2px 8px;
+      background: var(--accent-lt2);
+      color: var(--accent);
+      border-radius: 20px;
+      font-size: .6875rem;
+      font-weight: 500;
+    }
+
+    #lawyer-empty {
+      display: none;
+      padding: 32px 0;
+      color: var(--text-3);
+      font-size: .9rem;
+      text-align: center;
+    }
+
+    /* ============================================================
+       EMAIL MODAL & TOAST
     ============================================================ */
     .modal-overlay {
       display: none;
@@ -1661,15 +1384,13 @@
       align-items: center;
       justify-content: center;
     }
-    .modal-overlay.open {
-      display: flex;
-    }
+    .modal-overlay.open { display: flex; }
 
     .modal-box {
-      background: #fff;
+      background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 16px;
-      box-shadow: 0 20px 60px rgba(0,0,0,.18);
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.18);
       padding: 32px 32px 28px;
       width: 100%;
       max-width: 440px;
@@ -1677,7 +1398,7 @@
     }
     @keyframes modal-in {
       from { opacity: 0; transform: translateY(16px) scale(0.97); }
-      to   { opacity: 1; transform: translateY(0)   scale(1);    }
+      to   { opacity: 1; transform: translateY(0) scale(1); }
     }
 
     .modal-header {
@@ -1688,61 +1409,45 @@
     }
 
     .modal-icon {
-      width: 44px; height: 44px;
-      background: #EAF4F1;
+      width: 44px;
+      height: 44px;
+      background: var(--accent-lt2);
       border-radius: 10px;
-      display: flex; align-items: center; justify-content: center;
-      color: #1A6B5A;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--accent);
       flex-shrink: 0;
       margin-bottom: 14px;
     }
 
-    .modal-title {
-      font-size: 1rem;
-      font-weight: 700;
-      color: var(--text-1);
-      margin-bottom: 4px;
-    }
-
-    .modal-subtitle {
-      font-size: .8125rem;
-      color: var(--text-3);
-      line-height: 1.5;
-    }
+    .modal-title { font-size: 1rem; font-weight: 700; color: var(--text-1); margin-bottom: 4px; }
+    .modal-subtitle { font-size: .8125rem; color: var(--text-3); line-height: 1.5; }
 
     .modal-close {
-      background: none;
-      border: none;
-      cursor: pointer;
       color: var(--text-3);
       padding: 4px;
       border-radius: 6px;
-      transition: background .15s, color .15s;
-      display: flex; align-items: center; justify-content: center;
-      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background .15s ease, color .15s ease;
     }
-    .modal-close:hover { background: #f0ebe3; color: var(--text-1); }
+    .modal-close:hover { background: var(--bg); color: var(--text-1); }
 
     .modal-body { margin-bottom: 20px; }
 
-    .modal-footer {
-      display: flex;
-      gap: 10px;
-      justify-content: flex-end;
-    }
+    .modal-footer { display: flex; gap: 10px; justify-content: flex-end; }
 
     .btn-modal-cancel {
       padding: 10px 20px;
-      background: transparent;
       border: 1px solid var(--border);
       border-radius: var(--radius-sm);
       font-size: .875rem;
       font-weight: 500;
       color: var(--text-2);
-      cursor: pointer;
-      transition: background .15s, border-color .15s;
     }
-    .btn-modal-cancel:hover { background: var(--bg); border-color: #bbb; }
+    .btn-modal-cancel:hover { background: var(--bg); }
 
     .btn-modal-send {
       display: inline-flex;
@@ -1751,19 +1456,13 @@
       padding: 10px 22px;
       background: var(--accent);
       color: #fff;
-      border: none;
       border-radius: var(--radius-sm);
       font-size: .875rem;
       font-weight: 600;
-      cursor: pointer;
-      transition: background .2s ease, transform .15s ease;
-      box-shadow: 0 4px 12px rgba(26,107,90,.22);
+      box-shadow: 0 4px 12px rgba(26, 107, 90, 0.22);
     }
-    .btn-modal-send:hover:not(:disabled) {
-      background: var(--accent-h);
-      transform: translateY(-1px);
-    }
-    .btn-modal-send:disabled { opacity: .6; cursor: not-allowed; transform: none; }
+    .btn-modal-send:hover:not(:disabled) { background: var(--accent-h); }
+    .btn-modal-send:disabled { opacity: .6; cursor: not-allowed; }
 
     .modal-error {
       display: none;
@@ -1776,9 +1475,6 @@
       color: var(--danger);
     }
 
-    /* ============================================================
-       TOAST NOTIFICATION
-    ============================================================ */
     #toast {
       position: fixed;
       bottom: 28px;
@@ -1792,7 +1488,7 @@
       padding: 14px 18px;
       font-size: .875rem;
       font-weight: 500;
-      box-shadow: 0 8px 32px rgba(0,0,0,.22);
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.22);
       display: flex;
       align-items: center;
       gap: 10px;
@@ -1801,79 +1497,105 @@
       transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.35s ease;
       pointer-events: none;
     }
-    #toast.show {
-      transform: translateY(0);
-      opacity: 1;
-    }
+    #toast.show { transform: translateY(0); opacity: 1; }
     #toast.toast-success .toast-icon { color: #4ade80; }
     #toast.toast-error   .toast-icon { color: #f87171; }
     .toast-icon { flex-shrink: 0; }
+
+    /* ============================================================
+       RESPONSIVE BREAKPOINTS
+    ============================================================ */
+    @media (max-width: 980px) {
+      .stats-grid { grid-template-columns: repeat(2, 1fr); }
+      .charts-grid { grid-template-columns: 1fr; }
+      .nav-links {
+        display: none;
+        position: absolute;
+        top: 72px;
+        left: 0;
+        right: 0;
+        background: var(--surface);
+        border-bottom: 1px solid var(--border);
+        padding: 12px 24px;
+        flex-direction: column;
+        align-items: stretch;
+        box-shadow: var(--shadow-md);
+      }
+      .nav-links.open { display: flex; }
+      #mobile-menu-btn { display: flex; }
+    }
+
+    @media (max-width: 680px) {
+      .top-nav-inner,
+      .sub-header-inner,
+      .main-container {
+        padding-left: 16px;
+        padding-right: 16px;
+      }
+      #user-name { display: none; }
+      #upload-label span { display: none; }
+      #profile-dropdown { right: 16px; }
+      .stats-grid { grid-template-columns: 1fr; }
+      .field-row { grid-template-columns: 1fr; }
+      .action-row { flex-direction: column; align-items: stretch; }
+      .action-row select { max-width: 100%; }
+      .action-row .btn-primary { width: 100%; justify-content: center; }
+      .doc-paper { padding: 24px 18px; }
+      .doc-paper-footer { grid-template-columns: 1fr; }
+      .doc-actions-bar { flex-direction: column; align-items: stretch; gap: 12px; }
+    }
   </style>
 </head>
 <body>
 
 <div id="progress-bar"></div>
 
-<!-- Mobile sidebar overlay -->
-<div id="sidebar-overlay" aria-hidden="true"></div>
-
 <!-- ============================================================
-     LEFT SIDEBAR
+     1. TOP NAVIGATION BAR
 ============================================================ -->
-<aside id="sidebar">
+<header id="top-nav">
+  <div class="top-nav-inner">
 
-  <!-- Logo -->
-  <div class="sidebar-logo">
-    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 256 256" fill="none" aria-hidden="true">
-      <path fill="#1A6B5A" d="M239.95 158.84 196 65.52V40a12 12 0 0 0-24 0v7.43l-32-14.22-32 14.22V40a12 12 0 0 0-24 0v25.52L40.05 158.84A12 12 0 0 0 40 161a52 52 0 0 0 104 0 12 12 0 0 0-.05-2.16L102.4 76l25.6-11.37L153.6 76l-41.55 82.84A12 12 0 0 0 112 161a52 52 0 0 0 104 0 12 12 0 0 0-.05-2.16ZM68 189a28 28 0 0 1-27.44-22h54.88A28 28 0 0 1 68 189Zm0-46-18.4 0L68 106.52 86.4 143ZM188 189a28 28 0 0 1-27.44-22h54.88A28 28 0 0 1 188 189Zm-18.4-46L188 106.52 206.4 143Z"/>
-    </svg>
-    <span class="sidebar-logo-text">QueryDesk</span>
-    <button class="sidebar-close-btn" id="sidebar-close-btn" aria-label="Close sidebar">
-      <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 256 256" aria-hidden="true">
-        <path fill="currentColor" d="M205.66 194.34a8 8 0 0 1-11.32 11.32L128 139.31l-66.34 66.35a8 8 0 0 1-11.32-11.32L116.69 128 50.34 61.66a8 8 0 0 1 11.32-11.32L128 116.69l66.34-66.35a8 8 0 0 1 11.32 11.32L139.31 128Z"/>
-      </svg>
-    </button>
-  </div>
+    <!-- Left: Logo + Mobile Menu Toggle -->
+    <div style="display:flex;align-items:center;gap:10px;">
+      <button id="mobile-menu-btn" type="button" aria-label="Toggle navigation" aria-expanded="false">
+        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 256 256" aria-hidden="true">
+          <path fill="currentColor" d="M224 128a8 8 0 0 1-8 8H40a8 8 0 0 1 0-16h176a8 8 0 0 1 8 8ZM40 72h176a8 8 0 0 0 0-16H40a8 8 0 0 0 0 16Zm176 112H40a8 8 0 0 0 0 16h176a8 8 0 0 0 0-16Z"/>
+        </svg>
+      </button>
+      <a href="/" class="nav-logo" aria-label="QueryDesk Home">
+        <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 256 256" fill="none" aria-hidden="true">
+          <path fill="currentColor" style="color:var(--accent)" d="M239.95 158.84 196 65.52V40a12 12 0 0 0-24 0v7.43l-32-14.22-32 14.22V40a12 12 0 0 0-24 0v25.52L40.05 158.84A12 12 0 0 0 40 161a52 52 0 0 0 104 0 12 12 0 0 0-.05-2.16L102.4 76l25.6-11.37L153.6 76l-41.55 82.84A12 12 0 0 0 112 161a52 52 0 0 0 104 0 12 12 0 0 0-.05-2.16ZM68 189a28 28 0 0 1-27.44-22h54.88A28 28 0 0 1 68 189Zm0-46H49.6L68 106.52 86.4 143Zm120 46a28 28 0 0 1-27.44-22h54.88A28 28 0 0 1 188 189Zm-18.4-46L188 106.52 206.4 143Z"/>
+        </svg>
+        QueryDesk
+      </a>
+    </div>
 
-  <!-- Documents section -->
-  <div class="sidebar-docs">
-    <p class="sidebar-section-label">Your Documents</p>
-    <ul id="doc-list"></ul>
-  </div>
+    <!-- Center: Navigation Links -->
+    <nav class="nav-links" id="nav-links" role="tablist" aria-label="Dashboard navigation">
+      <button class="nav-tab-btn active" role="tab" data-tab="overview" aria-selected="true">Overview</button>
+      <button class="nav-tab-btn" role="tab" data-tab="qa" aria-selected="false">Ask a Question</button>
+      <button class="nav-tab-btn" role="tab" data-tab="draft" aria-selected="false">Draft Document</button>
+      <button class="nav-tab-btn" role="tab" data-tab="lawyer" aria-selected="false">Find a Lawyer</button>
+    </nav>
 
-  <!-- Upload footer -->
-  <div class="sidebar-footer">
-    <label id="upload-label" for="file-input">
-      <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 256 256" aria-hidden="true">
-        <path fill="currentColor" d="M224 152v56a16 16 0 0 1-16 16H48a16 16 0 0 1-16-16v-56a8 8 0 0 1 16 0v56h144v-56a8 8 0 0 1 16 0Zm-101.66-77.66a8 8 0 0 1 11.32 0l40 40a8 8 0 0 1-11.32 11.32L136 109.31V176a8 8 0 0 1-16 0v-66.69l-26.34 26.35a8 8 0 0 1-11.32-11.32Z"/>
-      </svg>
-      Upload Document
-    </label>
-    <input type="file" id="file-input" accept=".pdf,.docx" />
-    <div id="upload-status"></div>
-  </div>
+    <!-- Right: Upload Button + Profile Avatar Trigger -->
+    <div class="nav-right">
+      <label id="upload-label" for="file-input" title="Upload PDF or DOCX">
+        <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 256 256" aria-hidden="true">
+          <path fill="currentColor" d="M224 152v56a16 16 0 0 1-16 16H48a16 16 0 0 1-16-16v-56a8 8 0 0 1 16 0v56h144v-56a8 8 0 0 1 16 0Zm-101.66-77.66a8 8 0 0 1 11.32 0l40 40a8 8 0 0 1-11.32 11.32L136 109.31V176a8 8 0 0 1-16 0v-66.69l-26.34 26.35a8 8 0 0 1-11.32-11.32Z"/>
+        </svg>
+        <span>Upload Document</span>
+      </label>
+      <input type="file" id="file-input" accept=".pdf,.docx" />
 
-</aside>
-
-<!-- ============================================================
-     RIGHT MAIN CONTENT
-============================================================ -->
-<div id="main-content">
-
-  <!-- Top header bar -->
-  <header id="site-header">
-    <button id="hamburger-btn" aria-label="Open sidebar" aria-expanded="false" aria-controls="sidebar">
-      <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 256 256" aria-hidden="true">
-        <path fill="currentColor" d="M224 128a8 8 0 0 1-8 8H40a8 8 0 0 1 0-16h176a8 8 0 0 1 8 8ZM40 72h176a8 8 0 0 0 0-16H40a8 8 0 0 0 0 16Zm176 112H40a8 8 0 0 0 0 16h176a8 8 0 0 0 0-16Z"/>
-      </svg>
-    </button>
-    <span class="header-title">Document Analysis</span>
-    <div id="header-user" role="button" tabindex="0" aria-haspopup="true" aria-expanded="false" aria-controls="profile-dropdown">
-      <div id="user-avatar"></div>
-      <span id="user-name"></span>
-      <svg class="header-chevron" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 256 256" aria-hidden="true">
-        <path fill="currentColor" d="M213.66 101.66l-80 80a8 8 0 0 1-11.32 0l-80-80a8 8 0 0 1 11.32-11.32L128 164.69l74.34-74.35a8 8 0 0 1 11.32 11.32Z"/>
-      </svg>
+      <div id="header-user" role="button" tabindex="0" aria-haspopup="true" aria-expanded="false" aria-controls="profile-dropdown">
+        <div id="user-avatar"></div>
+        <span id="user-name"></span>
+        <svg class="header-chevron" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 256 256" aria-hidden="true">
+          <path fill="currentColor" d="M213.66 101.66l-80 80a8 8 0 0 1-11.32 0l-80-80a8 8 0 0 1 11.32-11.32L128 164.69l74.34-74.35a8 8 0 0 1 11.32 11.32Z"/>
+        </svg>
+      </div>
     </div>
 
     <!-- Profile Dropdown Popover -->
@@ -1894,14 +1616,14 @@
           </span>
         </button>
 
-        <button type="button" class="dropdown-item" role="menuitem" onclick="toggleDarkMode(event)">
+        <button type="button" class="dropdown-item" id="dark-mode-row" role="menuitem">
           <span class="dropdown-item-left">
             <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 256 256" aria-hidden="true">
               <path fill="currentColor" d="M233.54 142.23a8 8 0 0 0-8-2A88.08 88.08 0 0 1 115.77 30.46a8 8 0 0 0-10-10A104.84 104.84 0 0 0 24 128a104.11 104.11 0 0 0 104 104 104.84 104.84 0 0 0 107.54-81.77 8 8 0 0 0-2-8ZM128 216a88.1 88.1 0 0 1-88-88 89.14 89.14 0 0 1 56.17-82.61A104.09 104.09 0 0 0 210.61 159.83 89.14 89.14 0 0 1 128 216Z"/>
             </svg>
             Dark Mode
           </span>
-          <span class="toggle-switch" aria-hidden="true"></span>
+          <span class="toggle-switch" id="dark-mode-toggle" role="switch" aria-checked="false" aria-label="Toggle dark mode"></span>
         </button>
 
         <button type="button" class="dropdown-item" role="menuitem" onclick="showToast('Language is set to English.', 'success')">
@@ -1940,391 +1662,458 @@
         </button>
       </div>
     </div>
-  </header>
+  </div>
+</header>
 
-  <!-- Scrollable content body -->
-  <div class="content-body">
-    <div class="content-inner">
+<!-- ============================================================
+     SECONDARY HEADER BAR
+============================================================ -->
+<div id="sub-header">
+  <div class="sub-header-inner">
+    <div class="sub-header-left">
+      <a href="/" class="back-home-link">
+        <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 256 256" aria-hidden="true">
+          <path fill="currentColor" d="M224 128a8 8 0 0 1-8 8H59.31l58.35 58.34a8 8 0 0 1-11.32 11.32l-72-72a8 8 0 0 1 0-11.32l72-72a8 8 0 0 1 11.32 11.32L59.31 120H216a8 8 0 0 1 8 8Z"/>
+        </svg>
+        Back Home
+      </a>
+      <span class="sub-header-title">Dashboard</span>
+    </div>
+    <div id="upload-status"></div>
+  </div>
+</div>
 
-      <!-- Segmented tab control -->
-      <nav class="tab-track" role="tablist" aria-label="Dashboard tabs">
-        <button class="tab-btn active" role="tab" data-tab="overview" aria-selected="true">
-          <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 256 256" aria-hidden="true">
-            <path fill="currentColor" d="M216 56H40a16 16 0 0 0-16 16v112a16 16 0 0 0 16 16h176a16 16 0 0 0 16-16V72a16 16 0 0 0-16-16ZM40 72h176v56H40Zm176 112H40v-40h176v40Z"/>
+<!-- ============================================================
+     CENTERED MAIN CONTENT AREA (1200px)
+============================================================ -->
+<main class="main-container">
+
+  <!-- ======================================================
+       OVERVIEW TAB (DEFAULT)
+  ====================================================== -->
+  <section class="tab-panel active" id="tab-overview" role="tabpanel">
+    <div class="overview-header-row">
+      <div>
+        <h1 class="overview-greeting" id="overview-greeting">Good morning</h1>
+        <p class="overview-date" id="overview-date"></p>
+      </div>
+
+      <div class="range-pills" role="group" aria-label="Date range selector">
+        <button type="button" class="range-pill active" data-range="7d" onclick="setChartRange('7d', this)">Last 7 Days</button>
+        <button type="button" class="range-pill" data-range="30d" onclick="setChartRange('30d', this)">Last 30 Days</button>
+      </div>
+    </div>
+
+    <!-- 4-Column Stat Cards -->
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-icon-circle" aria-hidden="true">
+          <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 256 256">
+            <path fill="currentColor" d="M213.66 82.34l-56-56A8 8 0 0 0 152 24H56a16 16 0 0 0-16 16v176a16 16 0 0 0 16 16h144a16 16 0 0 0 16-16V88a8 8 0 0 0-2.34-5.66ZM160 51.31 188.69 80H160ZM200 216H56V40h88v48a8 8 0 0 0 8 8h48v120Z"/>
           </svg>
-          Overview
-        </button>
-        <button class="tab-btn" role="tab" data-tab="qa" aria-selected="false">
-          <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 256 256" aria-hidden="true">
-            <path fill="currentColor" d="M216 48H40a16 16 0 0 0-16 16v160a15.84 15.84 0 0 0 9.25 14.5A16.05 16.05 0 0 0 40 240a15.89 15.89 0 0 0 10.25-3.78.69.69 0 0 0 .13-.11L82.5 208H216a16 16 0 0 0 16-16V64a16 16 0 0 0-16-16ZM96 144a8 8 0 0 1 0-16h64a8 8 0 0 1 0 16Zm0-32a8 8 0 0 1 0-16h64a8 8 0 0 1 0 16Z"/>
+        </div>
+        <div class="stat-content">
+          <p class="stat-value" id="stat-docs">0</p>
+          <p class="stat-label">Total Documents</p>
+        </div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-icon-circle" aria-hidden="true">
+          <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 256 256">
+            <path fill="currentColor" d="M216 48H40a16 16 0 0 0-16 16v160a15.84 15.84 0 0 0 9.25 14.5A16.05 16.05 0 0 0 40 240a15.89 15.89 0 0 0 10.25-3.78L82.5 208H216a16 16 0 0 0 16-16V64a16 16 0 0 0-16-16ZM96 144a8 8 0 0 1 0-16h64a8 8 0 0 1 0 16Zm0-32a8 8 0 0 1 0-16h64a8 8 0 0 1 0 16Z"/>
           </svg>
-          Ask a Question
-        </button>
-        <button class="tab-btn" role="tab" data-tab="draft" aria-selected="false">
-          <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 256 256" aria-hidden="true">
-            <path fill="currentColor" d="M213.66 82.34l-56-56A8 8 0 0 0 152 24H56a16 16 0 0 0-16 16v176a16 16 0 0 0 16 16h144a16 16 0 0 0 16-16V88a8 8 0 0 0-2.34-5.66ZM160 51.31 188.69 80H160ZM200 216H56V40h88v48a8 8 0 0 0 8 8h48v120Zm-38.34-61.66a8 8 0 0 1 0 11.32l-24 24a8 8 0 0 1-11.32 0l-24-24a8 8 0 0 1 11.32-11.32L128 192.69l14.34-14.35a8 8 0 0 1 11.32 0ZM120 136a8 8 0 0 1 8-8h24a8 8 0 0 1 0 16h-24a8 8 0 0 1-8-8Z"/>
+        </div>
+        <div class="stat-content">
+          <p class="stat-value">14</p>
+          <p class="stat-label">Questions Asked</p>
+        </div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-icon-circle" aria-hidden="true">
+          <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 256 256">
+            <path fill="currentColor" d="M227.31 73.37 182.63 28.68a16 16 0 0 0-22.63 0L36.69 152A15.86 15.86 0 0 0 32 163.31V208a16 16 0 0 0 16 16h44.69A15.86 15.86 0 0 0 104 219.31L227.31 96a16 16 0 0 0 0-22.63ZM92.69 208H48v-44.69l88-88L180.69 120Z"/>
           </svg>
-          Draft Document
-        </button>
-        <button class="tab-btn" role="tab" data-tab="lawyer" aria-selected="false">
-          <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 256 256" aria-hidden="true">
+        </div>
+        <div class="stat-content">
+          <p class="stat-value">3</p>
+          <p class="stat-label">Drafts Generated</p>
+        </div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-icon-circle" aria-hidden="true">
+          <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 256 256">
             <path fill="currentColor" d="M239.95 158.84 196 65.52V40a12 12 0 0 0-24 0v7.43l-32-14.22-32 14.22V40a12 12 0 0 0-24 0v25.52L40.05 158.84A12 12 0 0 0 40 161a52 52 0 0 0 104 0 12 12 0 0 0-.05-2.16L102.4 76l25.6-11.37L153.6 76l-41.55 82.84A12 12 0 0 0 112 161a52 52 0 0 0 104 0 12 12 0 0 0-.05-2.16ZM68 189a28 28 0 0 1-27.44-22h54.88A28 28 0 0 1 68 189Zm120 0a28 28 0 0 1-27.44-22h54.88A28 28 0 0 1 188 189Z"/>
           </svg>
-          Find a Lawyer
-        </button>
-      </nav>
-
-      <!-- ======================================================
-           OVERVIEW TAB
-      ====================================================== -->
-      <section class="tab-panel active" id="tab-overview" role="tabpanel">
-
-        <div class="overview-welcome">
-          <h1 class="overview-greeting" id="overview-greeting">Good morning</h1>
-          <p class="overview-date" id="overview-date"></p>
         </div>
-
-        <div class="stats-grid">
-          <div class="stat-card">
-            <p class="stat-label">Total Documents</p>
-            <p class="stat-value" id="stat-docs">0</p>
-            <p class="stat-sub">uploaded</p>
-          </div>
-          <div class="stat-card">
-            <p class="stat-label">Questions Asked</p>
-            <p class="stat-value">14</p>
-            <p class="stat-sub">this session</p>
-          </div>
-          <div class="stat-card">
-            <p class="stat-label">Drafts Generated</p>
-            <p class="stat-value">3</p>
-            <p class="stat-sub">documents drafted</p>
-          </div>
-          <div class="stat-card">
-            <p class="stat-label">Lawyers Contacted</p>
-            <p class="stat-value">0</p>
-            <p class="stat-sub">via QueryDesk</p>
-          </div>
+        <div class="stat-content">
+          <p class="stat-value">0</p>
+          <p class="stat-label">Lawyers Contacted</p>
         </div>
+      </div>
+    </div>
 
-        <p class="overview-section-title">Recent Activity</p>
-        <div class="recent-docs-list" id="recent-docs-list">
-          <p class="recent-docs-empty">No documents uploaded yet.</p>
+    <!-- Charts Section (2-Column Grid) -->
+    <div class="charts-grid">
+      <div class="chart-card">
+        <div class="chart-card-header">
+          <h2 class="chart-card-title">Document Activity Trend</h2>
+          <span class="chart-card-badge" id="activity-range-badge">7 Days</span>
         </div>
+        <div class="chart-canvas-wrap">
+          <canvas id="activityChart"></canvas>
+        </div>
+      </div>
 
-        <p class="overview-section-title">Quick Actions</p>
-        <div class="quick-actions-grid">
-          <button class="quick-action-card" onclick="document.getElementById('file-input').click()">
-            <div class="qa-icon">
-              <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 256 256" aria-hidden="true">
-                <path fill="currentColor" d="M213.66 82.34l-56-56A8 8 0 0 0 152 24H56a16 16 0 0 0-16 16v176a16 16 0 0 0 16 16h144a16 16 0 0 0 16-16V88a8 8 0 0 0-2.34-5.66ZM160 51.31 188.69 80H160ZM200 216H56V40h88v48a8 8 0 0 0 8 8h48v120Zm-48-96a8 8 0 0 1 8 8v16h16a8 8 0 0 1 0 16h-16v16a8 8 0 0 1-16 0v-16h-16a8 8 0 0 1 0-16h16v-16a8 8 0 0 1 8-8Z"/>
+      <div class="chart-card">
+        <div class="chart-card-header">
+          <h2 class="chart-card-title">Question Volume Trend</h2>
+          <span class="chart-card-badge" id="volume-range-badge">7 Days</span>
+        </div>
+        <div class="chart-canvas-wrap">
+          <canvas id="volumeChart"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <!-- Uploaded Documents Quick List -->
+    <div class="recent-card">
+      <div class="recent-card-head">
+        <h2 class="recent-card-title">Recent Uploaded Documents</h2>
+        <button type="button" class="btn-view-doc" onclick="document.getElementById('file-input').click()">Upload New</button>
+      </div>
+      <div id="recent-docs-list">
+        <p class="recent-docs-empty">No documents uploaded yet.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======================================================
+       ASK A QUESTION TAB (CENTERED)
+  ====================================================== -->
+  <section class="tab-panel" id="tab-qa" role="tabpanel">
+    <div class="qa-centered-wrap">
+      <div class="qa-form-card">
+        <div class="field-group">
+          <label class="field-label" for="question-input">Your question</label>
+          <div class="textarea-mic-wrap">
+            <textarea id="question-input" placeholder="e.g. What are the confidentiality obligations of the Receiving Party?" rows="4"></textarea>
+            <button type="button" id="mic-btn" class="btn-mic" onclick="toggleVoiceInput()" aria-label="Voice input" title="Speak your question">
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 256 256" aria-hidden="true">
+                <path fill="currentColor" d="M128 176a48.05 48.05 0 0 0 48-48V64a48 48 0 0 0-96 0v64a48.05 48.05 0 0 0 48 48ZM96 64a32 32 0 0 1 64 0v64a32 32 0 0 1-64 0Zm40 143.6V232a8 8 0 0 1-16 0v-24.4A80.11 80.11 0 0 1 48 128a8 8 0 0 1 16 0 64 64 0 0 0 128 0 8 8 0 0 1 16 0 80.11 80.11 0 0 1-72 79.6Z"/>
               </svg>
-            </div>
-            <div>
-              <p class="qa-title">Upload New Document</p>
-              <p class="qa-desc">Add a PDF or DOCX contract to analyze with AI.</p>
-            </div>
-          </button>
-          <button class="quick-action-card" onclick="switchTab('lawyer')">
-            <div class="qa-icon">
-              <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 256 256" aria-hidden="true">
-                <path fill="currentColor" d="M239.95 158.84 196 65.52V40a12 12 0 0 0-24 0v7.43l-32-14.22-32 14.22V40a12 12 0 0 0-24 0v25.52L40.05 158.84A12 12 0 0 0 40 161a52 52 0 0 0 104 0 12 12 0 0 0-.05-2.16L102.4 76l25.6-11.37L153.6 76l-41.55 82.84A12 12 0 0 0 112 161a52 52 0 0 0 104 0 12 12 0 0 0-.05-2.16ZM68 189a28 28 0 0 1-27.44-22h54.88A28 28 0 0 1 68 189Zm120 0a28 28 0 0 1-27.44-22h54.88A28 28 0 0 1 188 189Z"/>
-              </svg>
-            </div>
-            <div>
-              <p class="qa-title">Find a Lawyer</p>
-              <p class="qa-desc">Search verified lawyers by city and practice area.</p>
-            </div>
-          </button>
-        </div>
-
-      </section>
-
-      <!-- ======================================================
-           Q&A TAB
-      ====================================================== -->
-      <section class="tab-panel" id="tab-qa" role="tabpanel">
-
-        <!-- Question form card -->
-        <div class="qa-form-card">
-          <div class="field-group">
-            <label class="field-label" for="question-input">Your question</label>
-            <div class="textarea-mic-wrap">
-              <textarea id="question-input" placeholder="e.g. What are the confidentiality obligations of the Receiving Party?" rows="4"></textarea>
-              <button type="button" id="mic-btn" class="btn-mic" onclick="toggleVoiceInput()" aria-label="Voice input" title="Speak your question">
-                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 256 256" aria-hidden="true">
-                  <path fill="currentColor" d="M128 176a48.05 48.05 0 0 0 48-48V64a48 48 0 0 0-96 0v64a48.05 48.05 0 0 0 48 48ZM96 64a32 32 0 0 1 64 0v64a32 32 0 0 1-64 0Zm40 143.6V232a8 8 0 0 1-16 0v-24.4A80.11 80.11 0 0 1 48 128a8 8 0 0 1 16 0 64 64 0 0 0 128 0 8 8 0 0 1 16 0 80.11 80.11 0 0 1-72 79.6Z"/>
-                </svg>
-              </button>
-            </div>
-          </div>
-          <div class="action-row">
-            <select id="doc-scope" title="Scope query to a specific document">
-              <option value="">All uploaded documents</option>
-            </select>
-            <button class="btn-primary" id="submit-btn" onclick="askQuestion()">
-              <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 256 256" aria-hidden="true">
-                <path fill="currentColor" d="m231.87 114.75-192-96a8 8 0 0 0-8.86 1.3 8 8 0 0 0-1.33 8.85L67.6 128 29.68 227.1a8 8 0 0 0 1.33 8.85A8.09 8.09 0 0 0 36.78 240a8.08 8.08 0 0 0 3.42-.77l192-96a8 8 0 0 0 0-14.3Z"/>
-              </svg>
-              Ask
             </button>
           </div>
         </div>
-
-        <div id="qa-error" class="inline-error"></div>
-
-        <!-- Answer output card -->
-        <div id="answer-area">
-          <div class="answer-card">
-            <div class="answer-card-header">
-              <span class="ai-analysis-badge">
-                <span class="answer-label-dot"></span>
-                AI ANALYSIS
-              </span>
-              <button type="button" id="listen-btn" class="btn-listen" onclick="toggleSpeech()" aria-label="Listen to answer">
-                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 256 256" aria-hidden="true">
-                  <path fill="currentColor" d="M155.51 24.81a8 8 0 0 0-8.42.88L77.25 80H32a16 16 0 0 0-16 16v64a16 16 0 0 0 16 16h45.25l69.84 54.31A8 8 0 0 0 160 224V32a8 8 0 0 0-4.49-7.19ZM144 207.64 84.91 161.69A7.94 7.94 0 0 0 80 160H32V96h48a7.94 7.94 0 0 0 4.91-1.69L144 48.36Zm54-106.08a40 40 0 0 1 0 52.88 8 8 0 0 1-12-10.58 24 24 0 0 0 0-31.72 8 8 0 0 1 12-10.58ZM248 128a79.9 79.9 0 0 1-20.37 53.34 8 8 0 0 1-11.92-10.67 64 64 0 0 0 0-85.33 8 8 0 1 1 11.92-10.67A79.83 79.83 0 0 1 248 128Z"/>
-                </svg>
-                Listen
-              </button>
-            </div>
-            <div id="answer-text"></div>
-          </div>
-          <details class="citations-panel" id="citations-panel">
-            <summary class="citations-summary">
-              <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 256 256" aria-hidden="true">
-                <path fill="currentColor" d="M208 24H72a16 16 0 0 0-16 16v16H40a16 16 0 0 0-16 16v168a8 8 0 0 0 11.58 7.15L64 234.19l28.42 14.21a8 8 0 0 0 7.16 0L128 234.19l28.42 14.21a8 8 0 0 0 7.16 0L192 234.19l28.42 14.21A8 8 0 0 0 232 240V40a16 16 0 0 0-16-16Z"/>
-              </svg>
-              <span id="citations-count">Sources</span>
-            </summary>
-            <div id="citations-list"></div>
-          </details>
-        </div>
-
-      </section>
-
-      <!-- ======================================================
-           DRAFT DOCUMENT TAB
-      ====================================================== -->
-      <section class="tab-panel" id="tab-draft" role="tabpanel">
-
-        <div class="draft-form-card">
-          <p class="draft-form-title">Generate a Legal Document</p>
-          <p class="draft-form-subtitle">Select a document type, describe the key parties and terms, and let AI produce a professional first draft for your review.</p>
-
-          <div class="draft-fields">
-            <div class="field-group">
-              <label class="field-label" for="draft-type">Document Type</label>
-              <select id="draft-type">
-                <option value="NDA">Non-Disclosure Agreement (NDA)</option>
-                <option value="Legal Notice">Legal Notice</option>
-                <option value="Rental Agreement">Rental Agreement</option>
-                <option value="Affidavit">Affidavit</option>
-              </select>
-            </div>
-
-            <div class="field-group">
-              <label class="field-label" for="draft-details">Key Details</label>
-              <textarea id="draft-details" rows="5" placeholder="e.g. Landlord is John Doe residing at 42 MG Road, Bangalore. Tenant is Jane Smith. Monthly rent is ₹20,000 INR. Lease term is 11 months starting 1 January 2025. Security deposit is ₹60,000."></textarea>
-            </div>
-
-            <div>
-              <button class="draft-generate-btn" id="draft-btn" onclick="generateDraft()">
-                <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 256 256" aria-hidden="true">
-                  <path fill="currentColor" d="M208 144a15.78 15.78 0 0 1-10.42 14.94L146 178.74l-19.32 51.62a15.92 15.92 0 0 1-29.84.1L77.6 178.86 26.4 159.06a16 16 0 0 1 .1-29.94L77.86 109.6 97.66 58.4a16 16 0 0 1 29.94.1l19.8 51.46 51.62 19.32A15.78 15.78 0 0 1 208 144Zm-57.68-55.68a4 4 0 0 0 2.42-2.42l11.84-30.72a4 4 0 0 0-7.44-2.88l-11.84 30.72a4 4 0 0 0 5.02 5.3Zm57.26 10.26a4 4 0 0 0-2.58-2.58l-16-5.34a4 4 0 1 0-2.52 7.58l16 5.34A4 4 0 0 0 207.58 98.58Zm-24.52 92.42a4 4 0 0 0-5.06 2.5l-5.34 16a4 4 0 0 0 7.58 2.52l5.34-16a4 4 0 0 0-2.52-5.02Z"/>
-                </svg>
-                Generate Draft
-              </button>
-              <div id="draft-error" class="inline-error" style="margin-top:12px;"></div>
-            </div>
-          </div>
-        </div>
-
-        <!-- Generated document output -->
-        <div id="draft-output">
-          <div class="doc-paper-wrap">
-            <div class="doc-paper">
-              <!-- Paper header -->
-              <div class="doc-paper-header">
-                <div class="doc-paper-seal">
-                  <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 256 256" aria-hidden="true">
-                    <path fill="currentColor" d="M213.66 82.34l-56-56A8 8 0 0 0 152 24H56a16 16 0 0 0-16 16v176a16 16 0 0 0 16 16h144a16 16 0 0 0 16-16V88a8 8 0 0 0-2.34-5.66ZM160 51.31 188.69 80H160ZM200 216H56V40h88v48a8 8 0 0 0 8 8h48v120Z"/>
-                  </svg>
-                </div>
-                <p class="doc-paper-title" id="doc-output-title">NON-DISCLOSURE AGREEMENT</p>
-                <p class="doc-paper-subtitle" id="doc-output-subtitle">This Agreement is entered into as of the date signed below</p>
-              </div>
-
-              <!-- Meta row -->
-              <div class="doc-paper-meta">
-                <span id="doc-output-ref">Ref: QD-2025-001</span>
-                <span id="doc-output-date"></span>
-              </div>
-
-              <!-- Document body -->
-              <div class="doc-paper-body" id="doc-output-body">
-                <!-- JS will populate this -->
-              </div>
-
-              <!-- Signature block -->
-              <div class="doc-paper-footer">
-                <div class="doc-sig-block">
-                  <div class="doc-sig-line"></div>
-                  <p id="doc-sig-party1">Party A — Authorised Signatory</p>
-                  <p>Name: ___________________</p>
-                  <p>Date: ___________________</p>
-                </div>
-                <div class="doc-sig-block">
-                  <div class="doc-sig-line"></div>
-                  <p id="doc-sig-party2">Party B — Authorised Signatory</p>
-                  <p>Name: ___________________</p>
-                  <p>Date: ___________________</p>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <!-- Action bar below the paper -->
-          <div class="doc-actions-bar">
-            <div class="doc-actions-bar-left">
-              <strong id="doc-actions-label">NDA Draft</strong> &mdash; AI-generated preview. Please review before use.
-            </div>
-            <div style="display:flex;gap:10px;align-items:center;">
-              <button class="btn-email-doc" onclick="openEmailModal()">
-                <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 256 256" aria-hidden="true">
-                  <path fill="currentColor" d="M224 48H32a8 8 0 0 0-8 8v136a16 16 0 0 0 16 16h176a16 16 0 0 0 16-16V56a8 8 0 0 0-8-8Zm-20.57 16L128 133.15 52.57 64ZM216 192H40V74.19l82.59 75.17a8 8 0 0 0 10.82 0L216 74.19V192Z"/>
-                </svg>
-                Email Document
-              </button>
-              <button class="btn-download-pdf" onclick="handleDownloadPDF()">
-                <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 256 256" aria-hidden="true">
-                  <path fill="currentColor" d="M224 152v56a16 16 0 0 1-16 16H48a16 16 0 0 1-16-16v-56a8 8 0 0 1 16 0v56h160v-56a8 8 0 0 1 16 0Zm-101.66 5.66a8 8 0 0 0 11.32 0l40-40a8 8 0 0 0-11.32-11.32L136 132.69V40a8 8 0 0 0-16 0v92.69L93.66 106.34a8 8 0 0 0-11.32 11.32Z"/>
-                </svg>
-                Download PDF
-              </button>
-            </div>
-          </div>
-        </div>
-
-      </section>
-
-      <!-- ======================================================
-           LAWYER TAB
-      ====================================================== -->
-      <section class="tab-panel" id="tab-lawyer" role="tabpanel">
-
-        <div class="lawyer-form-card">
-          <div class="field-row">
-            <div class="field-group">
-              <label class="field-label" for="lawyer-city">City</label>
-              <select id="lawyer-city">
-                <option value="delhi">Delhi</option>
-                <option value="mumbai">Mumbai</option>
-                <option value="bangalore">Bangalore</option>
-                <option value="hyderabad">Hyderabad</option>
-                <option value="chennai">Chennai</option>
-                <option value="kolkata">Kolkata</option>
-                <option value="pune">Pune</option>
-                <option value="ahmedabad">Ahmedabad</option>
-                <option value="chandigarh">Chandigarh</option>
-                <option value="faridabad">Faridabad</option>
-                <option value="ghaziabad">Ghaziabad</option>
-                <option value="gurgaon">Gurgaon</option>
-                <option value="jaipur">Jaipur</option>
-                <option value="lucknow">Lucknow</option>
-                <option value="nagpur">Nagpur</option>
-                <option value="noida">Noida</option>
-              </select>
-            </div>
-            <div class="field-group">
-              <label class="field-label" for="practice-area">Practice Area</label>
-              <select id="practice-area">
-                <option value="Civil">Civil</option>
-                <option value="Criminal">Criminal</option>
-                <option value="Family">Family</option>
-                <option value="Property">Property</option>
-                <option value="Corporate">Corporate</option>
-                <option value="Labour">Labour</option>
-                <option value="Tax">Tax</option>
-                <option value="Constitutional">Constitutional</option>
-              </select>
-            </div>
-          </div>
-          <button class="btn-primary" id="search-lawyers-btn" onclick="searchLawyers()">
+        <div class="action-row">
+          <select id="doc-scope" title="Scope query to a specific document">
+            <option value="">All uploaded documents</option>
+          </select>
+          <button class="btn-primary" id="submit-btn" onclick="askQuestion()">
             <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 256 256" aria-hidden="true">
-              <path fill="currentColor" d="M229.66 218.34l-50.07-50.06a88.21 88.21 0 1 0-11.31 11.31l50.06 50.07a8 8 0 0 0 11.32-11.32ZM40 112a72 72 0 1 1 72 72 72.08 72.08 0 0 1-72-72Z"/>
+              <path fill="currentColor" d="m231.87 114.75-192-96a8 8 0 0 0-8.86 1.3 8 8 0 0 0-1.33 8.85L67.6 128 29.68 227.1a8 8 0 0 0 1.33 8.85A8.09 8.09 0 0 0 36.78 240a8.08 8.08 0 0 0 3.42-.77l192-96a8 8 0 0 0 0-14.3Z"/>
             </svg>
-            Search Lawyers
+            Ask
           </button>
         </div>
+      </div>
 
-        <div id="lawyer-error" class="inline-error"></div>
+      <div id="qa-error" class="inline-error"></div>
 
-        <div id="lawyer-results">
-          <p class="results-header" id="lawyer-results-label"></p>
-          <p id="lawyer-empty">No lawyers found for this city and practice area. Try a different city or area.</p>
-          <div class="data-table-wrap">
-          <table class="data-table" id="lawyer-table">
-            <thead>
-              <tr>
-                <th class="sortable" data-col="0" onclick="sortTable(0, 'string')" title="Sort by Name">
-                  <div class="th-content">
-                    <span>Name</span>
-                    <span class="sort-icon-wrap" aria-hidden="true">
-                      <svg class="sort-icon" xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 256 256" aria-hidden="true"><path fill="currentColor" d="M181.66 170.34a8 8 0 0 1 0 11.32l-48 48a8 8 0 0 1-11.32 0l-48-48a8 8 0 0 1 11.32-11.32L128 212.69l42.34-42.35a8 8 0 0 1 11.32 0Zm-96-84.68a8 8 0 0 0 11.32 0L128 43.31l42.34 42.35a8 8 0 0 0 11.32-11.32l-48-48a8 8 0 0 0-11.32 0l-48 48a8 8 0 0 0 0 11.32Z"/></svg>
-                    </span>
-                  </div>
-                </th>
-                <th class="sortable" data-col="1" onclick="sortTable(1, 'numeric')" title="Sort by Experience">
-                  <div class="th-content">
-                    <span>Experience</span>
-                    <span class="sort-icon-wrap" aria-hidden="true">
-                      <svg class="sort-icon" xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 256 256" aria-hidden="true"><path fill="currentColor" d="M181.66 170.34a8 8 0 0 1 0 11.32l-48 48a8 8 0 0 1-11.32 0l-48-48a8 8 0 0 1 11.32-11.32L128 212.69l42.34-42.35a8 8 0 0 1 11.32 0Zm-96-84.68a8 8 0 0 0 11.32 0L128 43.31l42.34 42.35a8 8 0 0 0 11.32-11.32l-48-48a8 8 0 0 0-11.32 0l-48 48a8 8 0 0 0 0 11.32Z"/></svg>
-                    </span>
-                  </div>
-                </th>
-                <th class="sortable" data-col="2" onclick="sortTable(2, 'string')" title="Sort by Practice Areas">
-                  <div class="th-content">
-                    <span>Practice Areas</span>
-                    <span class="sort-icon-wrap" aria-hidden="true">
-                      <svg class="sort-icon" xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 256 256" aria-hidden="true"><path fill="currentColor" d="M181.66 170.34a8 8 0 0 1 0 11.32l-48 48a8 8 0 0 1-11.32 0l-48-48a8 8 0 0 1 11.32-11.32L128 212.69l42.34-42.35a8 8 0 0 1 11.32 0Zm-96-84.68a8 8 0 0 0 11.32 0L128 43.31l42.34 42.35a8 8 0 0 0 11.32-11.32l-48-48a8 8 0 0 0-11.32 0l-48 48a8 8 0 0 0 0 11.32Z"/></svg>
-                    </span>
-                  </div>
-                </th>
-                <th class="sortable sorted" data-col="3" onclick="sortTable(3, 'numeric')" title="Sort by Rating" aria-sort="descending">
-                  <div class="th-content">
-                    <span>Rating</span>
-                    <span class="sort-icon-wrap" aria-hidden="true">
-                      <svg class="sort-icon" xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 256 256" aria-hidden="true"><path fill="currentColor" d="m205.66 149.66-72 72a8 8 0 0 1-11.32 0l-72-72a8 8 0 0 1 11.32-11.32L120 196.69V40a8 8 0 0 1 16 0v156.69l58.34-58.35a8 8 0 0 1 11.32 11.32Z"/></svg>
-                    </span>
-                  </div>
-                </th>
-                <th>Profile</th>
-              </tr>
-            </thead>
-            <tbody id="lawyer-table-body"></tbody>
-          </table>
+      <div id="answer-area">
+        <div class="answer-card">
+          <div class="answer-card-header">
+            <span class="ai-analysis-badge">
+              <span class="answer-label-dot"></span>
+              AI ANALYSIS
+            </span>
+            <button type="button" id="listen-btn" class="btn-listen" onclick="toggleSpeech()" aria-label="Listen to answer">
+              <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 256 256" aria-hidden="true">
+                <path fill="currentColor" d="M155.51 24.81a8 8 0 0 0-8.42.88L77.25 80H32a16 16 0 0 0-16 16v64a16 16 0 0 0 16 16h45.25l69.84 54.31A8 8 0 0 0 160 224V32a8 8 0 0 0-4.49-7.19ZM144 207.64 84.91 161.69A7.94 7.94 0 0 0 80 160H32V96h48a7.94 7.94 0 0 0 4.91-1.69L144 48.36Zm54-106.08a40 40 0 0 1 0 52.88 8 8 0 0 1-12-10.58 24 24 0 0 0 0-31.72 8 8 0 0 1 12-10.58ZM248 128a79.9 79.9 0 0 1-20.37 53.34 8 8 0 0 1-11.92-10.67 64 64 0 0 0 0-85.33 8 8 0 1 1 11.92-10.67A79.83 79.83 0 0 1 248 128Z"/>
+              </svg>
+              Listen
+            </button>
+          </div>
+          <div id="answer-text"></div>
+        </div>
+
+        <details class="citations-panel" id="citations-panel">
+          <summary class="citations-summary">
+            <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 256 256" aria-hidden="true">
+              <path fill="currentColor" d="M208 24H72a16 16 0 0 0-16 16v16H40a16 16 0 0 0-16 16v168a8 8 0 0 0 11.58 7.15L64 234.19l28.42 14.21a8 8 0 0 0 7.16 0L128 234.19l28.42 14.21a8 8 0 0 0 7.16 0L192 234.19l28.42 14.21A8 8 0 0 0 232 240V40a16 16 0 0 0-16-16Z"/>
+            </svg>
+            <span id="citations-count">Sources</span>
+          </summary>
+          <div id="citations-list"></div>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======================================================
+       DRAFT DOCUMENT TAB (CENTERED)
+  ====================================================== -->
+  <section class="tab-panel" id="tab-draft" role="tabpanel">
+    <div class="draft-centered-wrap">
+      <div class="draft-form-card">
+        <p class="draft-form-title">Generate a Legal Document</p>
+        <p class="draft-form-subtitle">Select a document type, describe the key parties and terms, and let AI produce a professional first draft for your review.</p>
+
+        <div class="draft-fields">
+          <div class="field-group">
+            <label class="field-label" for="draft-type">Document Type</label>
+            <select id="draft-type">
+              <option value="NDA">Non-Disclosure Agreement (NDA)</option>
+              <option value="Legal Notice">Legal Notice</option>
+              <option value="Rental Agreement">Rental Agreement</option>
+              <option value="Affidavit">Affidavit</option>
+            </select>
+          </div>
+
+          <div class="field-group">
+            <label class="field-label" for="draft-details">Key Details</label>
+            <textarea id="draft-details" rows="5" placeholder="e.g. Landlord is John Doe residing at 42 MG Road, Bangalore. Tenant is Jane Smith. Monthly rent is ₹20,000 INR. Lease term is 11 months starting 1 January 2025."></textarea>
+          </div>
+
+          <div>
+            <button class="draft-generate-btn" id="draft-btn" onclick="generateDraft()">
+              <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 256 256" aria-hidden="true">
+                <path fill="currentColor" d="M208 144a15.78 15.78 0 0 1-10.42 14.94L146 178.74l-19.32 51.62a15.92 15.92 0 0 1-29.84.1L77.6 178.86 26.4 159.06a16 16 0 0 1 .1-29.94L77.86 109.6 97.66 58.4a16 16 0 0 1 29.94.1l19.8 51.46 51.62 19.32A15.78 15.78 0 0 1 208 144Z"/>
+              </svg>
+              Generate Draft
+            </button>
+            <div id="draft-error" class="inline-error" style="margin-top:12px;"></div>
+          </div>
+        </div>
+      </div>
+
+      <div id="draft-output">
+        <div class="doc-paper-wrap">
+          <div class="doc-paper">
+            <div class="doc-paper-header">
+              <div class="doc-paper-seal">
+                <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 256 256" aria-hidden="true">
+                  <path fill="currentColor" d="M213.66 82.34l-56-56A8 8 0 0 0 152 24H56a16 16 0 0 0-16 16v176a16 16 0 0 0 16 16h144a16 16 0 0 0 16-16V88a8 8 0 0 0-2.34-5.66ZM160 51.31 188.69 80H160ZM200 216H56V40h88v48a8 8 0 0 0 8 8h48v120Z"/>
+                </svg>
+              </div>
+              <p class="doc-paper-title" id="doc-output-title">NON-DISCLOSURE AGREEMENT</p>
+              <p class="doc-paper-subtitle" id="doc-output-subtitle">This Agreement is entered into as of the date signed below</p>
+            </div>
+
+            <div class="doc-paper-meta">
+              <span id="doc-output-ref">Ref: QD-2025-001</span>
+              <span id="doc-output-date"></span>
+            </div>
+
+            <div class="doc-paper-body" id="doc-output-body"></div>
+
+            <div class="doc-paper-footer">
+              <div class="doc-sig-block">
+                <div class="doc-sig-line"></div>
+                <p id="doc-sig-party1">Party A — Authorised Signatory</p>
+                <p>Name: ___________________</p>
+                <p>Date: ___________________</p>
+              </div>
+              <div class="doc-sig-block">
+                <div class="doc-sig-line"></div>
+                <p id="doc-sig-party2">Party B — Authorised Signatory</p>
+                <p>Name: ___________________</p>
+                <p>Date: ___________________</p>
+              </div>
+            </div>
           </div>
         </div>
 
-      </section>
+        <div class="doc-actions-bar">
+          <div class="doc-actions-bar-left">
+            <strong id="doc-actions-label">NDA Draft</strong> &mdash; AI-generated preview. Please review before use.
+          </div>
+          <div style="display:flex;gap:10px;align-items:center;">
+            <button class="btn-email-doc" onclick="openEmailModal()">
+              <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 256 256" aria-hidden="true">
+                <path fill="currentColor" d="M224 48H32a8 8 0 0 0-8 8v136a16 16 0 0 0 16 16h176a16 16 0 0 0 16-16V56a8 8 0 0 0-8-8Zm-20.57 16L128 133.15 52.57 64ZM216 192H40V74.19l82.59 75.17a8 8 0 0 0 10.82 0L216 74.19V192Z"/>
+              </svg>
+              Email Document
+            </button>
+            <button class="btn-download-pdf" onclick="handleDownloadPDF()">
+              <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 256 256" aria-hidden="true">
+                <path fill="currentColor" d="M224 152v56a16 16 0 0 1-16 16H48a16 16 0 0 1-16-16v-56a8 8 0 0 1 16 0v56h160v-56a8 8 0 0 1 16 0Zm-101.66 5.66a8 8 0 0 0 11.32 0l40-40a8 8 0 0 0-11.32-11.32L136 132.69V40a8 8 0 0 0-16 0v92.69L93.66 106.34a8 8 0 0 0-11.32 11.32Z"/>
+              </svg>
+              Download PDF
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
 
-    </div><!-- /.content-inner -->
-  </div><!-- /.content-body -->
+  <!-- ======================================================
+       FIND A LAWYER TAB
+  ====================================================== -->
+  <section class="tab-panel" id="tab-lawyer" role="tabpanel">
+    <div class="lawyer-form-card">
+      <div class="field-row">
+        <div class="field-group">
+          <label class="field-label" for="lawyer-city">City</label>
+          <select id="lawyer-city">
+            <option value="delhi">Delhi</option>
+            <option value="mumbai">Mumbai</option>
+            <option value="bangalore">Bangalore</option>
+            <option value="hyderabad">Hyderabad</option>
+            <option value="chennai">Chennai</option>
+            <option value="kolkata">Kolkata</option>
+            <option value="pune">Pune</option>
+            <option value="ahmedabad">Ahmedabad</option>
+            <option value="chandigarh">Chandigarh</option>
+            <option value="faridabad">Faridabad</option>
+            <option value="ghaziabad">Ghaziabad</option>
+            <option value="gurgaon">Gurgaon</option>
+            <option value="jaipur">Jaipur</option>
+            <option value="lucknow">Lucknow</option>
+            <option value="nagpur">Nagpur</option>
+            <option value="noida">Noida</option>
+          </select>
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="practice-area">Practice Area</label>
+          <select id="practice-area">
+            <option value="Civil">Civil</option>
+            <option value="Criminal">Criminal</option>
+            <option value="Family">Family</option>
+            <option value="Property">Property</option>
+            <option value="Corporate">Corporate</option>
+            <option value="Labour">Labour</option>
+            <option value="Tax">Tax</option>
+            <option value="Constitutional">Constitutional</option>
+          </select>
+        </div>
+      </div>
+      <button class="btn-primary" id="search-lawyers-btn" onclick="searchLawyers()">
+        <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 256 256" aria-hidden="true">
+          <path fill="currentColor" d="M229.66 218.34l-50.07-50.06a88.21 88.21 0 1 0-11.31 11.31l50.06 50.07a8 8 0 0 0 11.32-11.32ZM40 112a72 72 0 1 1 72 72 72.08 72.08 0 0 1-72-72Z"/>
+        </svg>
+        Search Lawyers
+      </button>
+    </div>
 
-</div><!-- /#main-content -->
+    <div id="lawyer-error" class="inline-error"></div>
+
+    <div id="lawyer-results">
+      <p class="results-header" id="lawyer-results-label"></p>
+      <p id="lawyer-empty">No lawyers found for this city and practice area. Try a different city or area.</p>
+      <div class="data-table-wrap">
+        <table class="data-table" id="lawyer-table">
+          <thead>
+            <tr>
+              <th class="sortable" data-col="0" onclick="sortTable(0, 'string')" title="Sort by Name">
+                <div class="th-content">
+                  <span>Name</span>
+                  <span class="sort-icon-wrap" aria-hidden="true">
+                    <svg class="sort-icon" xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 256 256"><path fill="currentColor" d="M181.66 170.34a8 8 0 0 1 0 11.32l-48 48a8 8 0 0 1-11.32 0l-48-48a8 8 0 0 1 11.32-11.32L128 212.69l42.34-42.35a8 8 0 0 1 11.32 0Zm-96-84.68a8 8 0 0 0 11.32 0L128 43.31l42.34 42.35a8 8 0 0 0 11.32-11.32l-48-48a8 8 0 0 0-11.32 0l-48 48a8 8 0 0 0 0 11.32Z"/></svg>
+                  </span>
+                </div>
+              </th>
+              <th class="sortable" data-col="1" onclick="sortTable(1, 'numeric')" title="Sort by Experience">
+                <div class="th-content">
+                  <span>Experience</span>
+                  <span class="sort-icon-wrap" aria-hidden="true">
+                    <svg class="sort-icon" xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 256 256"><path fill="currentColor" d="M181.66 170.34a8 8 0 0 1 0 11.32l-48 48a8 8 0 0 1-11.32 0l-48-48a8 8 0 0 1 11.32-11.32L128 212.69l42.34-42.35a8 8 0 0 1 11.32 0Zm-96-84.68a8 8 0 0 0 11.32 0L128 43.31l42.34 42.35a8 8 0 0 0 11.32-11.32l-48-48a8 8 0 0 0-11.32 0l-48 48a8 8 0 0 0 0 11.32Z"/></svg>
+                  </span>
+                </div>
+              </th>
+              <th class="sortable" data-col="2" onclick="sortTable(2, 'string')" title="Sort by Practice Areas">
+                <div class="th-content">
+                  <span>Practice Areas</span>
+                  <span class="sort-icon-wrap" aria-hidden="true">
+                    <svg class="sort-icon" xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 256 256"><path fill="currentColor" d="M181.66 170.34a8 8 0 0 1 0 11.32l-48 48a8 8 0 0 1-11.32 0l-48-48a8 8 0 0 1 11.32-11.32L128 212.69l42.34-42.35a8 8 0 0 1 11.32 0Zm-96-84.68a8 8 0 0 0 11.32 0L128 43.31l42.34 42.35a8 8 0 0 0 11.32-11.32l-48-48a8 8 0 0 0-11.32 0l-48 48a8 8 0 0 0 0 11.32Z"/></svg>
+                  </span>
+                </div>
+              </th>
+              <th class="sortable sorted" data-col="3" onclick="sortTable(3, 'numeric')" title="Sort by Rating" aria-sort="descending">
+                <div class="th-content">
+                  <span>Rating</span>
+                  <span class="sort-icon-wrap" aria-hidden="true">
+                    <svg class="sort-icon" xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 256 256"><path fill="currentColor" d="m205.66 149.66-72 72a8 8 0 0 1-11.32 0l-72-72a8 8 0 0 1 11.32-11.32L120 196.69V40a8 8 0 0 1 16 0v156.69l58.34-58.35a8 8 0 0 1 11.32 11.32Z"/></svg>
+                  </span>
+                </div>
+              </th>
+              <th>Profile</th>
+            </tr>
+          </thead>
+          <tbody id="lawyer-table-body"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<!-- ============================================================
+     EMAIL MODAL & TOAST
+============================================================ -->
+<div class="modal-overlay" id="email-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title-text">
+  <div class="modal-box">
+    <div class="modal-header">
+      <div>
+        <div class="modal-icon">
+          <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 256 256" aria-hidden="true">
+            <path fill="currentColor" d="M224 48H32a8 8 0 0 0-8 8v136a16 16 0 0 0 16 16h176a16 16 0 0 0 16-16V56a8 8 0 0 0-8-8Zm-20.57 16L128 133.15 52.57 64ZM216 192H40V74.19l82.59 75.17a8 8 0 0 0 10.82 0L216 74.19V192Z"/>
+          </svg>
+        </div>
+        <p class="modal-title" id="modal-title-text">Email this Document</p>
+        <p class="modal-subtitle">Send the generated draft to any email address for review.</p>
+      </div>
+      <button class="modal-close" onclick="closeEmailModal()" aria-label="Close">
+        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 256 256" aria-hidden="true">
+          <path fill="currentColor" d="M205.66 194.34a8 8 0 0 1-11.32 11.32L128 139.31l-66.34 66.35a8 8 0 0 1-11.32-11.32L116.69 128 50.34 61.66a8 8 0 0 1 11.32-11.32L128 116.69l66.34-66.35a8 8 0 0 1 11.32 11.32L139.31 128Z"/>
+        </svg>
+      </button>
+    </div>
+
+    <div class="modal-body">
+      <div class="field-group">
+        <label class="field-label" for="email-recipient">Recipient Email Address</label>
+        <input type="email" id="email-recipient" placeholder="e.g. client@example.com" autocomplete="email" />
+      </div>
+      <div class="modal-error" id="email-modal-error"></div>
+    </div>
+
+    <div class="modal-footer">
+      <button class="btn-modal-cancel" onclick="closeEmailModal()">Cancel</button>
+      <button class="btn-modal-send" id="email-send-btn" onclick="sendDocumentEmail()">
+        <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 256 256" aria-hidden="true">
+          <path fill="currentColor" d="m231.87 114.75-192-96a8 8 0 0 0-8.86 1.3 8 8 0 0 0-1.33 8.85L67.6 128 29.68 227.1a8 8 0 0 0 1.33 8.85A8.09 8.09 0 0 0 36.78 240a8.08 8.08 0 0 0 3.42-.77l192-96a8 8 0 0 0 0-14.3Z"/>
+        </svg>
+        Send Email
+      </button>
+    </div>
+  </div>
+</div>
+
+<div id="toast" role="status" aria-live="polite">
+  <svg class="toast-icon" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 256 256" id="toast-icon" aria-hidden="true">
+    <path fill="currentColor" d="M173.66 98.34a8 8 0 0 1 0 11.32l-56 56a8 8 0 0 1-11.32 0l-24-24a8 8 0 0 1 11.32-11.32L112 148.69l50.34-50.35a8 8 0 0 1 11.32 0ZM232 128A104 104 0 1 1 128 24a104.11 104.11 0 0 1 104 104Zm-16 0a88 88 0 1 0-88 88 88.1 88.1 0 0 0 88-88Z"/>
+  </svg>
+  <span id="toast-msg">Email sent successfully.</span>
+</div>
 
 <script>
 // ---- State ----------------------------------------------------------------
 let currentUser = null;
 let selectedDocId = null;
 let documents = [];
+let activityChartInstance = null;
+let volumeChartInstance = null;
+let currentRange = '7d';
 
 // ---- Progress bar ---------------------------------------------------------
 const bar = document.getElementById('progress-bar');
 let barTimer = null;
 
 function showProgress() {
+  clearInterval(barTimer);
   bar.style.width = '0%';
   bar.classList.add('active');
   let pct = 0;
@@ -2341,9 +2130,6 @@ function hideProgress() {
 }
 
 // ---- Auth -----------------------------------------------------------------
-// app.html is a protected page. On load:
-//   - 200 OK  → show dashboard
-//   - 401 / error → hard redirect to landing page (no content flash)
 async function checkAuthState() {
   try {
     const res = await fetch('/api/auth/me');
@@ -2394,35 +2180,9 @@ async function loadDocuments() {
 }
 
 function renderDocList() {
-  const list = document.getElementById('doc-list');
   const scope = document.getElementById('doc-scope');
-  list.innerHTML = '';
   scope.innerHTML = '<option value="">All uploaded documents</option>';
-
-  if (documents.length === 0) {
-    list.innerHTML = `
-      <li>
-        <div class="doc-empty">
-          <div class="doc-empty-icon">
-            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 256 256" aria-hidden="true">
-              <path fill="currentColor" d="M213.66 82.34l-56-56A8 8 0 0 0 152 24H56a16 16 0 0 0-16 16v176a16 16 0 0 0 16 16h144a16 16 0 0 0 16-16V88a8 8 0 0 0-2.34-5.66ZM160 51.31 188.69 80H160ZM200 216H56V40h88v48a8 8 0 0 0 8 8h48v120Z"/>
-            </svg>
-          </div>
-          <span>No documents yet.<br>Upload a PDF to get started.</span>
-        </div>
-      </li>`;
-    renderOverview();
-    return;
-  }
-
   for (const doc of documents) {
-    const li = document.createElement('li');
-    li.className = 'doc-item';
-    li.dataset.id = doc.doc_id;
-    li.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 256 256" aria-hidden="true" style="flex-shrink:0"><path fill="currentColor" d="M213.66 82.34l-56-56A8 8 0 0 0 152 24H56a16 16 0 0 0-16 16v176a16 16 0 0 0 16 16h144a16 16 0 0 0 16-16V88a8 8 0 0 0-2.34-5.66ZM160 51.31 188.69 80H160ZM200 216H56V40h88v48a8 8 0 0 0 8 8h48v120Z"/></svg><span>${escapeHtml(doc.file_name)}</span>`;
-    li.addEventListener('click', () => selectDoc(doc.doc_id));
-    list.appendChild(li);
-
     const opt = document.createElement('option');
     opt.value = doc.doc_id;
     opt.textContent = doc.file_name;
@@ -2432,11 +2192,8 @@ function renderDocList() {
 }
 
 function selectDoc(docId) {
-  selectedDocId = selectedDocId === docId ? null : docId;
+  selectedDocId = docId || null;
   document.getElementById('doc-scope').value = selectedDocId || '';
-  document.querySelectorAll('.doc-item').forEach(el => {
-    el.classList.toggle('selected', el.dataset.id === selectedDocId);
-  });
 }
 
 // ---- File upload ----------------------------------------------------------
@@ -2458,28 +2215,24 @@ document.getElementById('file-input').addEventListener('change', async (e) => {
     if (!res.ok) {
       status.className = 'error';
       status.textContent = data.detail || 'Upload failed.';
+      showToast(data.detail || 'Upload failed.', 'error');
     } else {
       status.className = 'success';
       status.textContent = `${data.filename} — ${data.num_chunks} chunks indexed`;
       documents.push({ doc_id: data.doc_id, file_name: data.filename });
       renderDocList();
       selectDoc(data.doc_id);
+      showToast(`Uploaded ${data.filename}`, 'success');
       setTimeout(() => { status.textContent = ''; }, 4000);
     }
   } catch {
     status.className = 'error';
     status.textContent = 'Network error during upload.';
+    showToast('Network error during upload.', 'error');
   } finally {
     hideProgress();
     e.target.value = '';
   }
-});
-
-document.getElementById('doc-scope').addEventListener('change', (e) => {
-  selectedDocId = e.target.value || null;
-  document.querySelectorAll('.doc-item').forEach(el => {
-    el.classList.toggle('selected', el.dataset.id === selectedDocId);
-  });
 });
 
 // ---- Q&A ------------------------------------------------------------------
@@ -2527,7 +2280,6 @@ function renderAnswer(answer, citations) {
   }
   if (typeof resetListenUI === 'function') resetListenUI();
 
-  // Safely escape HTML, then format basic Markdown (**bold**) cleanly
   const formattedAnswer = escapeHtml(answer).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
   document.getElementById('answer-text').innerHTML = formattedAnswer;
 
@@ -2564,7 +2316,7 @@ function renderAnswer(answer, citations) {
   document.getElementById('citations-panel').open = citations && citations.length > 0;
   const answerArea = document.getElementById('answer-area');
   answerArea.style.display = 'none';
-  void answerArea.offsetWidth; // trigger fadeIn animation on every new answer
+  void answerArea.offsetWidth;
   answerArea.style.display = 'block';
   answerArea.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
 }
@@ -2584,7 +2336,6 @@ async function searchLawyers() {
 
   const btn = document.getElementById('search-lawyers-btn');
   btn.disabled = true;
-  // Show spinner + "Searching…" text so the user knows it can take ~60s
   btn.innerHTML = `
     <span class="btn-spinner" style="width:13px;height:13px;border-width:2px;"></span>
     Searching&hellip; (may take up to 60s)
@@ -2592,8 +2343,6 @@ async function searchLawyers() {
   document.getElementById('lawyer-results').style.display = 'none';
   showProgress();
 
-  // AbortController lets us cancel and show a friendly timeout message
-  // after 90 seconds (Apify actor can take up to ~60s)
   const controller = new AbortController();
   const timeoutId = setTimeout(() => controller.abort(), 90000);
 
@@ -2670,7 +2419,6 @@ function renderLawyers(data) {
     }
   }
 
-  // Reset sort state to default: Rating descending
   currentSortCol = 3;
   currentSortDir = 'desc';
   updateSortIndicators(3, 'desc');
@@ -2680,15 +2428,8 @@ function renderLawyers(data) {
 }
 
 // ---- Table Sorting --------------------------------------------------------
-let currentSortCol = 3;      // Default: Rating
-let currentSortDir = 'desc'; // Default: descending
-
-const SORT_DEFAULT_DIRS = {
-  0: 'asc',   // Name: A-Z first
-  1: 'desc',  // Experience: highest first
-  2: 'asc',   // Practice Areas: A-Z first
-  3: 'desc'   // Rating: highest first
-};
+let currentSortCol = 3;
+let currentSortDir = 'desc';
 
 const SORT_ICONS = {
   unsorted: '<svg class="sort-icon" xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 256 256" aria-hidden="true"><path fill="currentColor" d="M181.66 170.34a8 8 0 0 1 0 11.32l-48 48a8 8 0 0 1-11.32 0l-48-48a8 8 0 0 1 11.32-11.32L128 212.69l42.34-42.35a8 8 0 0 1 11.32 0Zm-96-84.68a8 8 0 0 0 11.32 0L128 43.31l42.34 42.35a8 8 0 0 0 11.32-11.32l-48-48a8 8 0 0 0-11.32 0l-48 48a8 8 0 0 0 0 11.32Z"/></svg>',
@@ -2721,14 +2462,12 @@ function sortTable(columnIndex, type, forcedDirection) {
   if (rows.length === 0) return;
 
   const isNumeric = type === 'numeric' || type === 'number';
-
   let direction;
   if (forcedDirection) {
     direction = forcedDirection;
   } else if (currentSortCol === columnIndex) {
     direction = currentSortDir === 'desc' ? 'asc' : 'desc';
   } else {
-    // Numeric sorting defaults to descending, string sorting defaults to ascending (A-Z)
     direction = isNumeric ? 'desc' : 'asc';
   }
 
@@ -2739,7 +2478,6 @@ function sortTable(columnIndex, type, forcedDirection) {
     const td = row.children[columnIndex];
     if (!td) return isNumeric ? -Infinity : '';
     const text = td.innerText.trim();
-
     if (isNumeric) {
       if (!text || text === '—') return -Infinity;
       const match = text.match(/[\d.]+/);
@@ -2751,19 +2489,16 @@ function sortTable(columnIndex, type, forcedDirection) {
   rows.sort((a, b) => {
     const valA = getVal(a);
     const valB = getVal(b);
-
     if (isNumeric) {
       if (valA === valB) return 0;
-      if (valA === -Infinity) return 1;  // push empty to bottom
-      if (valB === -Infinity) return -1; // push empty to bottom
+      if (valA === -Infinity) return 1;
+      if (valB === -Infinity) return -1;
       return direction === 'asc' ? valA - valB : valB - valA;
     } else {
       if (!valA && !valB) return 0;
-      if (!valA) return 1;  // push empty to bottom
-      if (!valB) return -1; // push empty to bottom
-      return direction === 'asc'
-        ? valA.localeCompare(valB)
-        : valB.localeCompare(valA);
+      if (!valA) return 1;
+      if (!valB) return -1;
+      return direction === 'asc' ? valA.localeCompare(valB) : valB.localeCompare(valA);
     }
   });
 
@@ -2771,66 +2506,27 @@ function sortTable(columnIndex, type, forcedDirection) {
   updateSortIndicators(columnIndex, direction);
 }
 
-// ---- Mobile Sidebar -------------------------------------------------------
-(function () {
-  const sidebar  = document.getElementById('sidebar');
-  const overlay  = document.getElementById('sidebar-overlay');
-  const openBtn  = document.getElementById('hamburger-btn');
-  const closeBtn = document.getElementById('sidebar-close-btn');
-
-  function openSidebar() {
-    sidebar.classList.add('sidebar-open');
-    overlay.classList.add('active');
-    openBtn.setAttribute('aria-expanded', 'true');
-    document.body.style.overflow = 'hidden'; // prevent background scroll
-  }
-
-  function closeSidebar() {
-    sidebar.classList.remove('sidebar-open');
-    overlay.classList.remove('active');
-    openBtn.setAttribute('aria-expanded', 'false');
-    document.body.style.overflow = '';
-  }
-
-  openBtn.addEventListener('click', openSidebar);
-  closeBtn.addEventListener('click', closeSidebar);
-  overlay.addEventListener('click', closeSidebar);
-
-  // Also close sidebar when a tab is selected on mobile
-  document.querySelectorAll('.tab-btn').forEach(btn => {
-    btn.addEventListener('click', () => {
-      if (window.innerWidth <= 768) closeSidebar();
-    });
-  });
-
-  // Close on Escape
-  document.addEventListener('keydown', e => {
-    if (e.key === 'Escape' && sidebar.classList.contains('sidebar-open')) closeSidebar();
-  });
-})();
-
-// ---- Tabs -----------------------------------------------------------------
+// ---- Tabs & Mobile Nav ----------------------------------------------------
 function switchTab(tabName) {
-  document.querySelectorAll('.tab-btn').forEach(b => {
+  document.querySelectorAll('.nav-tab-btn').forEach(b => {
     b.classList.toggle('active', b.dataset.tab === tabName);
     b.setAttribute('aria-selected', b.dataset.tab === tabName ? 'true' : 'false');
   });
   document.querySelectorAll('.tab-panel').forEach(p => {
     p.classList.toggle('active', p.id === 'tab-' + tabName);
   });
+  const navLinks = document.getElementById('nav-links');
+  if (navLinks) navLinks.classList.remove('open');
 }
 
-document.querySelectorAll('.tab-btn').forEach(btn => {
-  btn.addEventListener('click', () => {
-    const target = btn.dataset.tab;
-    document.querySelectorAll('.tab-btn').forEach(b => {
-      b.classList.toggle('active', b === btn);
-      b.setAttribute('aria-selected', b === btn ? 'true' : 'false');
-    });
-    document.querySelectorAll('.tab-panel').forEach(p => {
-      p.classList.toggle('active', p.id === `tab-${target}`);
-    });
-  });
+document.querySelectorAll('.nav-tab-btn').forEach(btn => {
+  btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+});
+
+document.getElementById('mobile-menu-btn').addEventListener('click', () => {
+  const nav = document.getElementById('nav-links');
+  const isOpen = nav.classList.toggle('open');
+  document.getElementById('mobile-menu-btn').setAttribute('aria-expanded', isOpen ? 'true' : 'false');
 });
 
 // Ctrl/Cmd+Enter submits question
@@ -2848,16 +2544,128 @@ function escapeHtml(str) {
     .replace(/"/g, '&quot;');
 }
 
-// ---- Overview -------------------------------------------------------------
+// ---- Overview & Chart.js --------------------------------------------------
+const CHART_DATASETS = {
+  '7d': {
+    labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+    activity: [2, 5, 3, 7, 4, 6, 8],
+    volume:   [4, 9, 6, 12, 10, 11, 14],
+    badge:    '7 Days'
+  },
+  '30d': {
+    labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+    activity: [12, 18, 15, 24, 21, 19, 28],
+    volume:   [26, 34, 29, 42, 38, 45, 52],
+    badge:    '30 Days'
+  }
+};
+
+function initCharts(rangeKey = currentRange) {
+  if (typeof Chart === 'undefined') return;
+  const dataset = CHART_DATASETS[rangeKey] || CHART_DATASETS['7d'];
+  const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+
+  const lineColor = isDark ? '#2DD4BF' : '#1A6B5A';
+  const fillColor = isDark ? 'rgba(45, 212, 191, 0.12)' : 'rgba(26, 107, 90, 0.08)';
+  const gridColor = isDark ? '#2A2A2A' : '#F0F0F0';
+  const tickColor = isDark ? '#A0A0A0' : '#8A8580';
+
+  const actBadge = document.getElementById('activity-range-badge');
+  const volBadge = document.getElementById('volume-range-badge');
+  if (actBadge) actBadge.textContent = dataset.badge;
+  if (volBadge) volBadge.textContent = dataset.badge;
+
+  const commonOptions = {
+    responsive: true,
+    maintainAspectRatio: false,
+    plugins: {
+      legend: { display: false },
+      tooltip: {
+        backgroundColor: isDark ? '#2A2A2A' : '#1C1C1C',
+        titleColor: '#FFFFFF',
+        bodyColor: '#FFFFFF',
+        padding: 10,
+        cornerRadius: 8,
+      }
+    },
+    scales: {
+      x: {
+        grid: { display: false },
+        ticks: { color: tickColor, font: { family: 'Inter', size: 11 } }
+      },
+      y: {
+        beginAtZero: true,
+        grid: { color: gridColor },
+        border: { display: false },
+        ticks: { color: tickColor, font: { family: 'Inter', size: 11 }, precision: 0 }
+      }
+    }
+  };
+
+  if (activityChartInstance) activityChartInstance.destroy();
+  if (volumeChartInstance) volumeChartInstance.destroy();
+
+  const actCtx = document.getElementById('activityChart');
+  if (actCtx) {
+    activityChartInstance = new Chart(actCtx, {
+      type: 'line',
+      data: {
+        labels: dataset.labels,
+        datasets: [{
+          label: 'Documents Analyzed',
+          data: dataset.activity,
+          borderColor: lineColor,
+          backgroundColor: fillColor,
+          borderWidth: 2.5,
+          tension: 0.4,
+          fill: true,
+          pointRadius: 3,
+          pointHoverRadius: 5,
+          pointBackgroundColor: lineColor,
+        }]
+      },
+      options: commonOptions
+    });
+  }
+
+  const volCtx = document.getElementById('volumeChart');
+  if (volCtx) {
+    volumeChartInstance = new Chart(volCtx, {
+      type: 'line',
+      data: {
+        labels: dataset.labels,
+        datasets: [{
+          label: 'Questions Asked',
+          data: dataset.volume,
+          borderColor: lineColor,
+          backgroundColor: fillColor,
+          borderWidth: 2.5,
+          tension: 0.4,
+          fill: true,
+          pointRadius: 3,
+          pointHoverRadius: 5,
+          pointBackgroundColor: lineColor,
+        }]
+      },
+      options: commonOptions
+    });
+  }
+}
+
+function setChartRange(rangeKey, btnEl) {
+  currentRange = rangeKey;
+  document.querySelectorAll('.range-pill').forEach(b => b.classList.remove('active'));
+  if (btnEl) btnEl.classList.add('active');
+  initCharts(rangeKey);
+}
+
 function renderOverview() {
-  // Greeting
   const hour = new Date().getHours();
   const greeting = hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening';
   const name = currentUser ? (currentUser.name || currentUser.email || '').split(' ')[0] : '';
   const greetEl = document.getElementById('overview-greeting');
   if (greetEl) greetEl.textContent = greeting + (name ? ', ' + name : '');
 
-  // Date subtitle
   const dateEl = document.getElementById('overview-date');
   if (dateEl) {
     dateEl.textContent = new Date().toLocaleDateString('en-IN', {
@@ -2865,36 +2673,36 @@ function renderOverview() {
     });
   }
 
-  // Stat: total docs
   const statDocs = document.getElementById('stat-docs');
   if (statDocs) statDocs.textContent = documents.length;
 
-  // Recent docs
   const recentEl = document.getElementById('recent-docs-list');
   if (!recentEl) return;
   recentEl.innerHTML = '';
-  const recent = [...documents].slice(-3).reverse();
+  const recent = [...documents].slice(-5).reverse();
   if (recent.length === 0) {
-    recentEl.innerHTML = '<p class="recent-docs-empty">No documents uploaded yet.</p>';
-    return;
+    recentEl.innerHTML = '<p class="recent-docs-empty">No documents uploaded yet. Click "Upload Document" in the top bar to get started.</p>';
+  } else {
+    for (const doc of recent) {
+      const item = document.createElement('div');
+      item.className = 'recent-doc-item';
+      item.innerHTML = `
+        <div class="recent-doc-icon">
+          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 256 256" aria-hidden="true">
+            <path fill="currentColor" d="M213.66 82.34l-56-56A8 8 0 0 0 152 24H56a16 16 0 0 0-16 16v176a16 16 0 0 0 16 16h144a16 16 0 0 0 16-16V88a8 8 0 0 0-2.34-5.66ZM160 51.31 188.69 80H160ZM200 216H56V40h88v48a8 8 0 0 0 8 8h48v120Z"/>
+          </svg>
+        </div>
+        <div style="flex:1;min-width:0;">
+          <p class="recent-doc-name">${escapeHtml(doc.file_name)}</p>
+          <p class="recent-doc-meta">Indexed document</p>
+        </div>
+        <button class="btn-view-doc" onclick="selectDoc('${escapeHtml(doc.doc_id)}'); switchTab('qa');">Ask</button>
+      `;
+      recentEl.appendChild(item);
+    }
   }
-  for (const doc of recent) {
-    const item = document.createElement('div');
-    item.className = 'recent-doc-item';
-    item.innerHTML = `
-      <div class="recent-doc-icon">
-        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 256 256" aria-hidden="true">
-          <path fill="currentColor" d="M213.66 82.34l-56-56A8 8 0 0 0 152 24H56a16 16 0 0 0-16 16v176a16 16 0 0 0 16 16h144a16 16 0 0 0 16-16V88a8 8 0 0 0-2.34-5.66ZM160 51.31 188.69 80H160ZM200 216H56V40h88v48a8 8 0 0 0 8 8h48v120Z"/>
-        </svg>
-      </div>
-      <div style="flex:1;min-width:0;">
-        <p class="recent-doc-name">${escapeHtml(doc.file_name)}</p>
-        <p class="recent-doc-meta">PDF document</p>
-      </div>
-      <button class="btn-view-doc" onclick="selectDoc('${escapeHtml(doc.doc_id)}'); switchTab('qa');">Ask</button>
-    `;
-    recentEl.appendChild(item);
-  }
+
+  initCharts(currentRange);
 }
 
 // ---- Draft Document -------------------------------------------------------
@@ -2908,21 +2716,12 @@ const DRAFT_TEMPLATES = {
     clauses: (details) => `
       <span class="doc-clause-num">1. Parties</span>
       <p>This Non-Disclosure Agreement ("Agreement") is entered into between the parties described herein ("Disclosing Party" and "Receiving Party"), with reference to the following particulars: <em>${escapeHtml(details) || 'as described between the parties'}</em>.</p>
-
       <span class="doc-clause-num">2. Definition of Confidential Information</span>
-      <p>For the purposes of this Agreement, "Confidential Information" means any data or information that is proprietary to the Disclosing Party and not generally known to the public, whether in tangible or intangible form, whenever and however disclosed, including, but not limited to: (i) any marketing strategies, plans, financial information, or projections; (ii) operations, sales estimates, business plans and performance results; (iii) any technical data, trade secrets, or know-how.</p>
-
+      <p>For the purposes of this Agreement, "Confidential Information" means any data or information that is proprietary to the Disclosing Party and not generally known to the public, whether in tangible or intangible form, including business plans, financial projections, technical data, or trade secrets.</p>
       <span class="doc-clause-num">3. Obligations of Receiving Party</span>
-      <p>The Receiving Party agrees to: (a) hold the Confidential Information in strict confidence; (b) not to disclose the Confidential Information to any third parties without the prior written consent of the Disclosing Party; (c) use the Confidential Information solely for the purpose of evaluating or pursuing a business relationship between the Parties.</p>
-
-      <span class="doc-clause-num">4. Term</span>
-      <p>The obligations of this Agreement shall remain in effect for a period of two (2) years from the date of execution, unless otherwise terminated in writing by both Parties.</p>
-
-      <span class="doc-clause-num">5. Governing Law</span>
-      <p>This Agreement shall be governed by and construed in accordance with the laws of India. Any disputes arising hereunder shall be subject to the exclusive jurisdiction of the courts of competent jurisdiction.</p>
-
-      <span class="doc-clause-num">6. Entire Agreement</span>
-      <p>This Agreement constitutes the entire agreement between the Parties with respect to its subject matter and supersedes all prior agreements, understandings, negotiations and discussions, whether oral or written, of the Parties.</p>
+      <p>The Receiving Party agrees to hold the Confidential Information in strict confidence, not disclose it to third parties without prior written consent, and use it solely for evaluating or pursuing a business relationship between the Parties.</p>
+      <span class="doc-clause-num">4. Term &amp; Governing Law</span>
+      <p>The obligations of this Agreement shall remain in effect for two (2) years from the date of execution and shall be governed by and construed in accordance with the laws of India.</p>
     `
   },
   'Legal Notice': {
@@ -2933,19 +2732,11 @@ const DRAFT_TEMPLATES = {
     sig2: 'Noticee — Acknowledgement',
     clauses: (details) => `
       <span class="doc-clause-num">To,</span>
-      <p>The Addressee, as specified in the particulars of this notice, with reference to the following: <em>${escapeHtml(details) || 'as described herein'}</em>.</p>
-
-      <span class="doc-clause-num">Subject</span>
-      <p>LEGAL NOTICE calling upon you to fulfil your obligations and to remedy the breach / default committed by you as stated herein.</p>
-
+      <p>The Addressee, with reference to the following particulars: <em>${escapeHtml(details) || 'as described herein'}</em>.</p>
       <span class="doc-clause-num">1. Background</span>
-      <p>My client instructs me to address this notice to you in connection with the matter stated above. The facts and circumstances necessitating the issuance of this notice are as follows, as my client has been left with no alternative but to resort to legal remedies to protect their lawful rights and interests.</p>
-
+      <p>My client instructs me to address this formal notice calling upon you to fulfil your lawful obligations and remedy the default described herein.</p>
       <span class="doc-clause-num">2. Demand</span>
-      <p>You are, therefore, hereby called upon to remedy the stated breach / default within fifteen (15) days from the date of receipt of this notice, failing which my client shall be constrained to initiate appropriate legal proceedings before the competent court / forum, without any further notice, at your risk, cost and consequences.</p>
-
-      <span class="doc-clause-num">3. Rights Reserved</span>
-      <p>All rights and remedies of my client are expressly reserved. This notice is issued without prejudice to any other rights or remedies available to my client under law or equity.</p>
+      <p>You are hereby called upon to remedy the stated breach within fifteen (15) days from receipt of this notice, failing which my client shall initiate appropriate legal proceedings at your risk, cost, and consequences.</p>
     `
   },
   'Rental Agreement': {
@@ -2955,43 +2746,25 @@ const DRAFT_TEMPLATES = {
     sig1: 'Licensor / Landlord — Signature',
     sig2: 'Licensee / Tenant — Signature',
     clauses: (details) => `
-      <span class="doc-clause-num">1. Parties & Premises</span>
-      <p>This Rental Agreement is executed between the Licensor (Landlord) and the Licensee (Tenant) with respect to the residential / commercial premises, based on the following particulars agreed between the parties: <em>${escapeHtml(details) || 'as mutually agreed'}</em>.</p>
-
-      <span class="doc-clause-num">2. Licence Fee & Deposit</span>
-      <p>The Licensee agrees to pay the monthly licence fee (rent) as agreed between the parties, payable on or before the 5th day of each calendar month. The Licensee shall also pay a refundable security deposit, which shall be returned at the time of vacation of premises, subject to deduction for unpaid dues and damages, if any.</p>
-
-      <span class="doc-clause-num">3. Term of Licence</span>
-      <p>This licence is granted for a period of eleven (11) months from the date of execution and shall not be construed as a tenancy or lease under any applicable Rent Control legislation. The licence may be renewed by mutual written consent of both Parties.</p>
-
-      <span class="doc-clause-num">4. Conditions of Use</span>
-      <p>The Licensee shall use the premises only for the stated purpose and shall not sub-let, assign, or part with possession of the premises or any part thereof, without the prior written consent of the Licensor. The Licensee shall maintain the premises in good and tenantable condition.</p>
-
-      <span class="doc-clause-num">5. Utilities & Maintenance</span>
-      <p>The Licensee shall bear all expenses for electricity, water, internet, and other utility charges during the licence period. Major structural repairs shall be the responsibility of the Licensor; minor day-to-day maintenance shall be the responsibility of the Licensee.</p>
-
-      <span class="doc-clause-num">6. Termination</span>
-      <p>Either Party may terminate this Agreement by providing one (1) calendar month's written notice. Upon termination, the Licensee shall vacate the premises peaceably and surrender possession thereof to the Licensor in the same condition as received, fair wear and tear excepted.</p>
+      <span class="doc-clause-num">1. Parties &amp; Premises</span>
+      <p>This Rental Agreement is executed between the Licensor (Landlord) and Licensee (Tenant) based on the following agreed terms: <em>${escapeHtml(details) || 'as mutually agreed'}</em>.</p>
+      <span class="doc-clause-num">2. Licence Fee &amp; Term</span>
+      <p>The Licensee agrees to pay the monthly licence fee on or before the 5th day of each calendar month. This licence is granted for eleven (11) months from the date of execution.</p>
+      <span class="doc-clause-num">3. Termination</span>
+      <p>Either Party may terminate this Agreement by providing one (1) calendar month's written notice.</p>
     `
   },
   'Affidavit': {
     title: 'AFFIDAVIT',
     subtitle: 'Sworn before a Notary Public / Oath Commissioner as per applicable law',
     refPrefix: 'QD-AFF',
-    sig1: 'Deponent — Signature & Thumb Impression',
+    sig1: 'Deponent — Signature &amp; Thumb Impression',
     sig2: 'Notary / Oath Commissioner — Attestation',
     clauses: (details) => `
-      <span class="doc-clause-num">I, the Deponent, do hereby solemnly affirm and state as follows:</span>
-      <p>I, the undersigned, am competent to swear this Affidavit. The facts and details pertaining to this Affidavit are as follows: <em>${escapeHtml(details) || 'as stated herein'}</em>.</p>
-
-      <span class="doc-clause-num">1. Statement of Facts</span>
-      <p>I say and affirm that the contents of this Affidavit are true and correct to the best of my knowledge, information, and belief, and nothing material has been concealed therefrom.</p>
-
-      <span class="doc-clause-num">2. Purpose</span>
-      <p>This Affidavit is being made for the purpose of placing on record the facts stated herein and for submission before the concerned authority / court / body as may be required, and for no other purpose.</p>
-
-      <span class="doc-clause-num">3. Verification</span>
-      <p>I, the Deponent above-named, do hereby verify that the contents of this Affidavit are true and correct to my knowledge and belief; that nothing has been concealed; and that no part of it is false. Verified at _______________ on this ___ day of ______________, 2025.</p>
+      <span class="doc-clause-num">Statement on Oath</span>
+      <p>I, the Deponent above-named, do hereby solemnly affirm and declare as follows: <em>${escapeHtml(details) || 'as stated herein'}</em>.</p>
+      <span class="doc-clause-num">Verification</span>
+      <p>I verify that the contents of this Affidavit are true and correct to the best of my knowledge and belief, and nothing material has been concealed therefrom.</p>
     `
   }
 };
@@ -3003,21 +2776,15 @@ function generateDraft() {
   const details = document.getElementById('draft-details').value.trim();
 
   errEl.style.display = 'none';
-
   if (!details) {
     errEl.textContent = 'Please describe the key parties and terms before generating a draft.';
     errEl.style.display = 'block';
     return;
   }
 
-  // Show spinner in button
   btn.disabled = true;
-  btn.innerHTML = `
-    <span class="btn-spinner"></span>
-    Generating&hellip;
-  `;
+  btn.innerHTML = `<span class="btn-spinner"></span> Generating&hellip;`;
 
-  // Hide any previous output with a quick fade
   const outputEl = document.getElementById('draft-output');
   outputEl.style.opacity = '0';
   outputEl.style.display = 'none';
@@ -3028,17 +2795,15 @@ function generateDraft() {
     const dateStr = now.toLocaleDateString('en-IN', { year: 'numeric', month: 'long', day: 'numeric' });
     const refNum = tpl.refPrefix + '-' + now.getFullYear() + '-' + String(Math.floor(Math.random() * 900) + 100);
 
-    // Populate paper
     document.getElementById('doc-output-title').textContent = tpl.title;
     document.getElementById('doc-output-subtitle').textContent = tpl.subtitle;
     document.getElementById('doc-output-ref').textContent = 'Ref: ' + refNum;
     document.getElementById('doc-output-date').textContent = 'Date: ' + dateStr;
     document.getElementById('doc-output-body').innerHTML = tpl.clauses(details);
-    document.getElementById('doc-sig-party1').textContent = tpl.sig1;
-    document.getElementById('doc-sig-party2').textContent = tpl.sig2;
+    document.getElementById('doc-sig-party1').innerHTML = tpl.sig1;
+    document.getElementById('doc-sig-party2').innerHTML = tpl.sig2;
     document.getElementById('doc-actions-label').textContent = docType + ' Draft';
 
-    // Reveal with fade-in
     outputEl.style.display = 'block';
     requestAnimationFrame(() => {
       outputEl.style.transition = 'opacity 0.5s ease';
@@ -3046,11 +2811,10 @@ function generateDraft() {
       outputEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     });
 
-    // Restore button
     btn.disabled = false;
     btn.innerHTML = `
       <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 256 256" aria-hidden="true">
-        <path fill="currentColor" d="M208 144a15.78 15.78 0 0 1-10.42 14.94L146 178.74l-19.32 51.62a15.92 15.92 0 0 1-29.84.1L77.6 178.86 26.4 159.06a16 16 0 0 1 .1-29.94L77.86 109.6 97.66 58.4a16 16 0 0 1 29.94.1l19.8 51.46 51.62 19.32A15.78 15.78 0 0 1 208 144Zm-57.68-55.68a4 4 0 0 0 2.42-2.42l11.84-30.72a4 4 0 0 0-7.44-2.88l-11.84 30.72a4 4 0 0 0 5.02 5.3Zm57.26 10.26a4 4 0 0 0-2.58-2.58l-16-5.34a4 4 0 1 0-2.52 7.58l16 5.34A4 4 0 0 0 207.58 98.58Zm-24.52 92.42a4 4 0 0 0-5.06 2.5l-5.34 16a4 4 0 0 0 7.58 2.52l5.34-16a4 4 0 0 0-2.52-5.02Z"/>
+        <path fill="currentColor" d="M208 144a15.78 15.78 0 0 1-10.42 14.94L146 178.74l-19.32 51.62a15.92 15.92 0 0 1-29.84.1L77.6 178.86 26.4 159.06a16 16 0 0 1 .1-29.94L77.86 109.6 97.66 58.4a16 16 0 0 1 29.94.1l19.8 51.46 51.62 19.32A15.78 15.78 0 0 1 208 144Z"/>
       </svg>
       Regenerate
     `;
@@ -3067,7 +2831,6 @@ async function handleDownloadPDF() {
   btn.disabled = true;
   btn.innerHTML = `<span class="btn-spinner" style="border-color:rgba(255,255,255,.3);border-top-color:#fff;width:12px;height:12px;"></span> Generating PDF&hellip;`;
 
-  // Temporarily hide the actions bar so it does not appear in the PDF
   if (actionsBar) actionsBar.style.display = 'none';
 
   const options = {
@@ -3081,8 +2844,6 @@ async function handleDownloadPDF() {
   try {
     if (typeof html2pdf !== 'undefined') {
       await html2pdf().from(element).set(options).save();
-    } else {
-      console.warn('html2pdf library is not loaded');
     }
   } catch (err) {
     console.error('PDF generation error:', err);
@@ -3093,62 +2854,7 @@ async function handleDownloadPDF() {
   }
 }
 
-// ---- Init -----------------------------------------------------------------
-checkAuthState();
-</script>
-
-<!-- ============================================================
-     EMAIL MODAL
-============================================================ -->
-<div class="modal-overlay" id="email-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title-text">
-  <div class="modal-box">
-    <div class="modal-header">
-      <div>
-        <div class="modal-icon">
-          <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 256 256" aria-hidden="true">
-            <path fill="currentColor" d="M224 48H32a8 8 0 0 0-8 8v136a16 16 0 0 0 16 16h176a16 16 0 0 0 16-16V56a8 8 0 0 0-8-8Zm-20.57 16L128 133.15 52.57 64ZM216 192H40V74.19l82.59 75.17a8 8 0 0 0 10.82 0L216 74.19V192Z"/>
-          </svg>
-        </div>
-        <p class="modal-title" id="modal-title-text">Email this Document</p>
-        <p class="modal-subtitle">Send the generated draft to any email address for review.</p>
-      </div>
-      <button class="modal-close" onclick="closeEmailModal()" aria-label="Close">
-        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 256 256" aria-hidden="true">
-          <path fill="currentColor" d="M205.66 194.34a8 8 0 0 1-11.32 11.32L128 139.31l-66.34 66.35a8 8 0 0 1-11.32-11.32L116.69 128 50.34 61.66a8 8 0 0 1 11.32-11.32L128 116.69l66.34-66.35a8 8 0 0 1 11.32 11.32L139.31 128Z"/>
-        </svg>
-      </button>
-    </div>
-
-    <div class="modal-body">
-      <div class="field-group">
-        <label class="field-label" for="email-recipient">Recipient Email Address</label>
-        <input type="email" id="email-recipient" placeholder="e.g. client@example.com" autocomplete="email" />
-      </div>
-      <div class="modal-error" id="email-modal-error"></div>
-    </div>
-
-    <div class="modal-footer">
-      <button class="btn-modal-cancel" onclick="closeEmailModal()">Cancel</button>
-      <button class="btn-modal-send" id="email-send-btn" onclick="sendDocumentEmail()">
-        <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 256 256" aria-hidden="true">
-          <path fill="currentColor" d="m231.87 114.75-192-96a8 8 0 0 0-8.86 1.3 8 8 0 0 0-1.33 8.85L67.6 128 29.68 227.1a8 8 0 0 0 1.33 8.85A8.09 8.09 0 0 0 36.78 240a8.08 8.08 0 0 0 3.42-.77l192-96a8 8 0 0 0 0-14.3Z"/>
-        </svg>
-        Send Email
-      </button>
-    </div>
-  </div>
-</div>
-
-<!-- Toast notification -->
-<div id="toast" role="status" aria-live="polite">
-  <svg class="toast-icon" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 256 256" id="toast-icon" aria-hidden="true">
-    <path fill="currentColor" d="M173.66 98.34a8 8 0 0 1 0 11.32l-56 56a8 8 0 0 1-11.32 0l-24-24a8 8 0 0 1 11.32-11.32L112 148.69l50.34-50.35a8 8 0 0 1 11.32 0ZM232 128A104 104 0 1 1 128 24a104.11 104.11 0 0 1 104 104Zm-16 0a88 88 0 1 0-88 88 88.1 88.1 0 0 0 88-88Z"/>
-  </svg>
-  <span id="toast-msg">Email sent successfully.</span>
-</div>
-
-<script>
-// ---- Email Modal ----------------------------------------------------------
+// ---- Email Modal & Toast --------------------------------------------------
 function openEmailModal() {
   const outputVisible = document.getElementById('draft-output').style.display !== 'none'
                         && document.getElementById('draft-output').style.opacity !== '0';
@@ -3166,12 +2872,9 @@ function closeEmailModal() {
   document.getElementById('email-modal').classList.remove('open');
 }
 
-// Close on overlay click
 document.getElementById('email-modal').addEventListener('click', function(e) {
   if (e.target === this) closeEmailModal();
 });
-
-// Close on Escape
 document.addEventListener('keydown', function(e) {
   if (e.key === 'Escape') closeEmailModal();
 });
@@ -3183,8 +2886,6 @@ async function sendDocumentEmail() {
   const email = emailInput.value.trim();
 
   errEl.style.display = 'none';
-
-  // Basic client-side validation
   if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
     errEl.textContent = 'Please enter a valid email address.';
     errEl.style.display = 'block';
@@ -3202,15 +2903,9 @@ async function sendDocumentEmail() {
     const res = await fetch('/api/email-document', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        email: email,
-        document_title: docTitle,
-        document_content: docBody,
-      }),
+      body: JSON.stringify({ email, document_title: docTitle, document_content: docBody }),
     });
-
     const data = await res.json();
-
     if (!res.ok) {
       errEl.textContent = data.detail || 'Failed to send email. Please try again.';
       errEl.style.display = 'block';
@@ -3231,17 +2926,14 @@ async function sendDocumentEmail() {
   }
 }
 
-// ---- Toast ----------------------------------------------------------------
 let toastTimer = null;
 function showToast(message, type = 'success') {
   const toast = document.getElementById('toast');
   const msg   = document.getElementById('toast-msg');
   const icon  = document.getElementById('toast-icon');
-
   msg.textContent = message;
   toast.className = type === 'success' ? 'show toast-success' : 'show toast-error';
 
-  // Swap icon path for error
   if (type === 'error') {
     icon.innerHTML = '<path fill="currentColor" d="M236.8 188.09 149.35 36.22a24.76 24.76 0 0 0-42.7 0L19.2 188.09a23.51 23.51 0 0 0 0 23.72A24.35 24.35 0 0 0 40.55 224h174.9a24.35 24.35 0 0 0 21.33-12.19 23.51 23.51 0 0 0 .02-23.72ZM120 104a8 8 0 0 1 16 0v40a8 8 0 0 1-16 0Zm8 88a12 12 0 1 1 12-12 12 12 0 0 1-12 12Z"/>';
   } else {
@@ -3249,9 +2941,7 @@ function showToast(message, type = 'success') {
   }
 
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => {
-    toast.classList.remove('show');
-  }, 4000);
+  toastTimer = setTimeout(() => { toast.classList.remove('show'); }, 4000);
 }
 
 // ---- Voice Assistant (Web Speech API) -------------------------------------
@@ -3299,9 +2989,7 @@ function toggleVoiceInput() {
   recognition.onresult = (event) => {
     let transcript = '';
     for (let i = event.resultIndex; i < event.results.length; i++) {
-      if (event.results[i].isFinal) {
-        transcript += event.results[i][0].transcript;
-      }
+      if (event.results[i].isFinal) transcript += event.results[i][0].transcript;
     }
     transcript = transcript.trim();
     if (transcript) {
@@ -3317,16 +3005,9 @@ function toggleVoiceInput() {
     }
     resetMicUI();
   };
+  recognition.onend = () => resetMicUI();
 
-  recognition.onend = () => {
-    resetMicUI();
-  };
-
-  try {
-    recognition.start();
-  } catch {
-    resetMicUI();
-  }
+  try { recognition.start(); } catch { resetMicUI(); }
 }
 
 const LISTEN_ICON = '<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 256 256" aria-hidden="true"><path fill="currentColor" d="M155.51 24.81a8 8 0 0 0-8.42.88L77.25 80H32a16 16 0 0 0-16 16v64a16 16 0 0 0 16 16h45.25l69.84 54.31A8 8 0 0 0 160 224V32a8 8 0 0 0-4.49-7.19ZM144 207.64 84.91 161.69A7.94 7.94 0 0 0 80 160H32V96h48a7.94 7.94 0 0 0 4.91-1.69L144 48.36Zm54-106.08a40 40 0 0 1 0 52.88 8 8 0 0 1-12-10.58 24 24 0 0 0 0-31.72 8 8 0 0 1 12-10.58ZM248 128a79.9 79.9 0 0 1-20.37 53.34 8 8 0 0 1-11.92-10.67 64 64 0 0 0 0-85.33 8 8 0 1 1 11.92-10.67A79.83 79.83 0 0 1 248 128Z"/></svg> Listen';
@@ -3346,7 +3027,6 @@ function toggleSpeech() {
     showToast('Text-to-speech is not supported in this browser.', 'error');
     return;
   }
-
   const listenBtn = document.getElementById('listen-btn');
   const answerText = document.getElementById('answer-text').textContent.trim();
 
@@ -3355,7 +3035,6 @@ function toggleSpeech() {
     resetListenUI();
     return;
   }
-
   if (!answerText) return;
 
   const utterance = new SpeechSynthesisUtterance(answerText);
@@ -3369,14 +3048,12 @@ function toggleSpeech() {
       listenBtn.setAttribute('aria-label', 'Stop reading answer');
     }
   };
-
   utterance.onend = resetListenUI;
   utterance.onerror = resetListenUI;
-
   window.speechSynthesis.speak(utterance);
 }
 
-// ---- Profile Dropdown -----------------------------------------------------
+// ---- Profile Dropdown & Dark Mode Toggle ----------------------------------
 (function () {
   const trigger = document.getElementById('header-user');
   const dropdown = document.getElementById('profile-dropdown');
@@ -3403,23 +3080,54 @@ function toggleSpeech() {
     }
   });
 
-  // Close when clicking outside
   document.addEventListener('click', (e) => {
-    if (!dropdown.contains(e.target) && !trigger.contains(e.target)) {
-      closeDropdown();
-    }
+    if (!dropdown.contains(e.target) && !trigger.contains(e.target)) closeDropdown();
   });
-
-  // Close on Escape
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') closeDropdown();
   });
 })();
 
-function toggleDarkMode(e) {
-  if (e) e.stopPropagation();
-  document.body.classList.toggle('dark-mode');
-}
+(function () {
+  const toggleEl = document.getElementById('dark-mode-toggle');
+  const rowEl = document.getElementById('dark-mode-row');
+  if (!toggleEl) return;
+
+  function syncToggleUI(isDark) {
+    toggleEl.classList.toggle('active', isDark);
+    toggleEl.setAttribute('aria-checked', isDark ? 'true' : 'false');
+  }
+
+  const initialDark = localStorage.getItem('theme') === 'dark' ||
+    document.documentElement.getAttribute('data-theme') === 'dark';
+  if (initialDark) document.documentElement.setAttribute('data-theme', 'dark');
+  syncToggleUI(initialDark);
+
+  function handleThemeToggle(e) {
+    if (e) e.stopPropagation();
+    const isCurrentlyDark = document.documentElement.getAttribute('data-theme') === 'dark';
+    if (isCurrentlyDark) {
+      document.documentElement.removeAttribute('data-theme');
+      localStorage.setItem('theme', 'light');
+      syncToggleUI(false);
+    } else {
+      document.documentElement.setAttribute('data-theme', 'dark');
+      localStorage.setItem('theme', 'dark');
+      syncToggleUI(true);
+    }
+    initCharts(currentRange);
+  }
+
+  toggleEl.addEventListener('click', handleThemeToggle);
+  if (rowEl) {
+    rowEl.addEventListener('click', (e) => {
+      if (e.target !== toggleEl) handleThemeToggle(e);
+    });
+  }
+})();
+
+// ---- Init -----------------------------------------------------------------
+checkAuthState();
 </script>
 </body>
 </html>
