@@ -249,6 +249,8 @@
 
     /* Header bar */
     #site-header {
+      position: relative;
+      z-index: 50;
       flex-shrink: 0;
       height: var(--header-h);
       background: var(--surface);
@@ -269,7 +271,15 @@
     #header-user {
       display: flex;
       align-items: center;
-      gap: 12px;
+      gap: 10px;
+      padding: 6px 10px;
+      border-radius: 10px;
+      cursor: pointer;
+      user-select: none;
+      transition: background .15s ease;
+    }
+    #header-user:hover {
+      background: #F9F7F4;
     }
 
     #user-avatar {
@@ -285,6 +295,12 @@
       justify-content: center;
       flex-shrink: 0;
       letter-spacing: 0;
+      overflow: hidden;
+    }
+    #user-avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
     }
 
     #user-name {
@@ -293,14 +309,181 @@
       color: var(--text-2);
     }
 
-    #logout-btn {
+    .header-chevron {
+      color: var(--text-3);
+      transition: transform .18s ease;
+      flex-shrink: 0;
+    }
+    #header-user[aria-expanded="true"] .header-chevron {
+      transform: rotate(180deg);
+    }
+
+    /* ============================================================
+       PROFILE DROPDOWN POPOVER
+    ============================================================ */
+    @keyframes dropdownIn {
+      from { opacity: 0; transform: translateY(-6px) scale(0.98); }
+      to   { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    #profile-dropdown {
+      display: none;
+      position: absolute;
+      top: calc(100% + 8px);
+      right: 32px;
+      width: 260px;
+      background: #FFFFFF;
+      border: 1px solid #DDD9D2;
+      border-radius: 12px;
+      box-shadow: 0 4px 24px rgba(0, 0, 0, 0.12);
+      z-index: 200;
+      overflow: hidden;
+    }
+    #profile-dropdown.show {
+      display: block;
+      animation: dropdownIn 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .dropdown-user-header {
+      text-align: center;
+      padding: 20px 16px 16px;
+      border-bottom: 1px solid var(--border-lt);
+    }
+
+    .dropdown-avatar-lg {
+      width: 54px;
+      height: 54px;
+      border-radius: 50%;
+      background: #1A6B5A;
+      color: #FFFFFF;
+      font-size: 1.25rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 10px;
+      overflow: hidden;
+      box-shadow: 0 4px 12px rgba(26, 107, 90, 0.2);
+    }
+    .dropdown-avatar-lg img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .dropdown-user-name {
+      font-size: .9375rem;
+      font-weight: 700;
+      color: #1C1C1C;
+      margin-bottom: 2px;
+      word-break: break-word;
+    }
+
+    .dropdown-user-email {
+      font-size: .75rem;
+      color: #8A8580;
+      word-break: break-all;
+    }
+
+    .dropdown-menu-list {
+      padding: 6px 0;
+    }
+
+    .dropdown-item {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 16px;
+      background: transparent;
+      border: none;
       font-size: .8125rem;
       font-weight: 500;
-      color: var(--text-3);
-      padding: 0;
-      transition: color .15s ease;
+      color: #1C1C1C;
+      cursor: pointer;
+      text-align: left;
+      transition: background .12s ease, color .12s ease;
     }
-    #logout-btn:hover { color: var(--danger); }
+    .dropdown-item:hover {
+      background: #F9F7F4;
+    }
+
+    .dropdown-item-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+    .dropdown-item-left svg {
+      color: #5A5A5A;
+      flex-shrink: 0;
+    }
+
+    .dropdown-item-right {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: .75rem;
+      color: #8A8580;
+      flex-shrink: 0;
+    }
+
+    /* Visual toggle switch for Dark Mode */
+    .toggle-switch {
+      width: 34px;
+      height: 19px;
+      background: #DDD9D2;
+      border-radius: 999px;
+      position: relative;
+      transition: background .2s ease;
+      flex-shrink: 0;
+    }
+    .toggle-switch::after {
+      content: '';
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      width: 15px;
+      height: 15px;
+      border-radius: 50%;
+      background: #FFFFFF;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+      transition: transform .2s ease;
+    }
+    body.dark-mode .toggle-switch {
+      background: #1A6B5A;
+    }
+    body.dark-mode .toggle-switch::after {
+      transform: translateX(15px);
+    }
+
+    .dropdown-footer {
+      border-top: 1px solid var(--border-lt);
+      padding: 6px 0;
+    }
+    .dropdown-item.danger {
+      color: #B91C1C;
+      font-weight: 600;
+    }
+    .dropdown-item.danger svg {
+      color: #B91C1C;
+    }
+    .dropdown-item.danger:hover {
+      background: #FDF2F2;
+    }
+
+    /* Subtle dark-mode class support when toggled */
+    body.dark-mode {
+      --bg: #141615;
+      --surface: #1C1F1E;
+      --text-1: #F3F2EE;
+      --text-2: #C2BFB8;
+      --text-3: #8D8982;
+      --border: #2C302E;
+      --border-lt: #252927;
+      --tab-track: #232625;
+    }
 
     /* Scrollable content body */
     .content-body {
@@ -1083,6 +1266,7 @@
 
       /* Hide user name text on small screens — keep avatar + sign out */
       #user-name { display: none; }
+      #profile-dropdown { right: 16px; }
 
       /* ---- Content body: reduce side padding ---- */
       .content-body { padding: 20px 16px; }
@@ -1684,10 +1868,77 @@
       </svg>
     </button>
     <span class="header-title">Document Analysis</span>
-    <div id="header-user">
+    <div id="header-user" role="button" tabindex="0" aria-haspopup="true" aria-expanded="false" aria-controls="profile-dropdown">
       <div id="user-avatar"></div>
       <span id="user-name"></span>
-      <button id="logout-btn" onclick="window.location.href='/auth/google/logout'">Sign out</button>
+      <svg class="header-chevron" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 256 256" aria-hidden="true">
+        <path fill="currentColor" d="M213.66 101.66l-80 80a8 8 0 0 1-11.32 0l-80-80a8 8 0 0 1 11.32-11.32L128 164.69l74.34-74.35a8 8 0 0 1 11.32 11.32Z"/>
+      </svg>
+    </div>
+
+    <!-- Profile Dropdown Popover -->
+    <div id="profile-dropdown" role="menu" aria-label="User profile menu">
+      <div class="dropdown-user-header">
+        <div class="dropdown-avatar-lg" id="dropdown-avatar">U</div>
+        <p class="dropdown-user-name" id="dropdown-user-name">User</p>
+        <p class="dropdown-user-email" id="dropdown-user-email">user@example.com</p>
+      </div>
+
+      <div class="dropdown-menu-list">
+        <button type="button" class="dropdown-item" role="menuitem" onclick="window.location.href='/auth/google/logout'">
+          <span class="dropdown-item-left">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 256 256" aria-hidden="true">
+              <path fill="currentColor" d="M117.66 170.34a8 8 0 0 1-11.32 11.32l-32-32a8 8 0 0 1 0-11.32l32-32a8 8 0 0 1 11.32 11.32L99.31 136H208a8 8 0 0 1 0 16H99.31ZM138.34 85.66a8 8 0 0 0 11.32 11.32L168 78.63V104a8 8 0 0 0 16 0V56a8 8 0 0 0-8-8h-48a8 8 0 0 0 0 16h25.37ZM208 184a8 8 0 0 0-8 8v16H56V48h48a8 8 0 0 0 0-16H56a16 16 0 0 0-16 16v160a16 16 0 0 0 16 16h144a16 16 0 0 0 16-16v-16a8 8 0 0 0-8-8Z"/>
+            </svg>
+            Switch Account
+          </span>
+        </button>
+
+        <button type="button" class="dropdown-item" role="menuitem" onclick="toggleDarkMode(event)">
+          <span class="dropdown-item-left">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 256 256" aria-hidden="true">
+              <path fill="currentColor" d="M233.54 142.23a8 8 0 0 0-8-2A88.08 88.08 0 0 1 115.77 30.46a8 8 0 0 0-10-10A104.84 104.84 0 0 0 24 128a104.11 104.11 0 0 0 104 104 104.84 104.84 0 0 0 107.54-81.77 8 8 0 0 0-2-8ZM128 216a88.1 88.1 0 0 1-88-88 89.14 89.14 0 0 1 56.17-82.61A104.09 104.09 0 0 0 210.61 159.83 89.14 89.14 0 0 1 128 216Z"/>
+            </svg>
+            Dark Mode
+          </span>
+          <span class="toggle-switch" aria-hidden="true"></span>
+        </button>
+
+        <button type="button" class="dropdown-item" role="menuitem" onclick="showToast('Language is set to English.', 'success')">
+          <span class="dropdown-item-left">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 256 256" aria-hidden="true">
+              <path fill="currentColor" d="M128 24a104 104 0 1 0 104 104A104.11 104.11 0 0 0 128 24Zm87.63 96h-39.8a136.5 136.5 0 0 0-18.88-62.13A88.19 88.19 0 0 1 215.63 120ZM128 215.11c-12.14-14.23-22.4-40.82-25.24-75.11h50.48c-2.84 34.29-13.1 60.88-25.24 75.11ZM102.76 120c2.84-34.29 13.1-60.88 25.24-75.11 12.14 14.23 22.4 40.82 25.24 75.11Zm-3.71-62.13A136.5 136.5 0 0 0 80.17 120H40.37A88.19 88.19 0 0 1 99.05 57.87ZM40.37 136h39.8a136.5 136.5 0 0 0 18.88 62.13A88.19 88.19 0 0 1 40.37 136Zm116.58 62.13A136.5 136.5 0 0 0 175.83 136h39.8a88.19 88.19 0 0 1-58.68 62.13Z"/>
+            </svg>
+            Language
+          </span>
+          <span class="dropdown-item-right">
+            English
+            <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 256 256" aria-hidden="true">
+              <path fill="currentColor" d="m181.66 133.66-80 80a8 8 0 0 1-11.32-11.32L164.69 128 90.34 53.66a8 8 0 0 1 11.32-11.32l80 80a8 8 0 0 1 0 11.32Z"/>
+            </svg>
+          </span>
+        </button>
+
+        <button type="button" class="dropdown-item" role="menuitem" onclick="showToast('Two-Factor Authentication is managed by your Google Account.', 'success')">
+          <span class="dropdown-item-left">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 256 256" aria-hidden="true">
+              <path fill="currentColor" d="M208 40H48a16 16 0 0 0-16 16v58.78c0 89.61 75.82 119.34 91 124.39a15.53 15.53 0 0 0 10 0c15.2-5.05 91-34.78 91-124.39V56a16 16 0 0 0-16-16Zm0 74.79c0 78.42-66.35 104.62-80 109.18-13.53-4.51-80-30.69-80-109.18V56h160ZM90.34 133.66a8 8 0 0 1 11.32-11.32L116 136.69l38.34-38.35a8 8 0 0 1 11.32 11.32l-44 44a8 8 0 0 1-11.32 0Z"/>
+            </svg>
+            Two-Factor Authentication
+          </span>
+        </button>
+      </div>
+
+      <div class="dropdown-footer">
+        <button type="button" class="dropdown-item danger" role="menuitem" onclick="window.location.href='/auth/google/logout'">
+          <span class="dropdown-item-left">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 256 256" aria-hidden="true">
+              <path fill="currentColor" d="M120 216a8 8 0 0 1-8 8H48a8 8 0 0 1-8-8V40a8 8 0 0 1 8-8h64a8 8 0 0 1 0 16H56v160h56a8 8 0 0 1 8 8Zm109.66-93.66-40-40a8 8 0 0 0-11.32 11.32L204.69 120H112a8 8 0 0 0 0 16h92.69l-26.35 26.34a8 8 0 0 0 11.32 11.32l40-40a8 8 0 0 0 0-11.32Z"/>
+            </svg>
+            Sign Out
+          </span>
+        </button>
+      </div>
     </div>
   </header>
 
@@ -2110,9 +2361,25 @@ async function checkAuthState() {
 }
 
 function populateHeader() {
-  const initials = (currentUser.name || 'U').trim().charAt(0).toUpperCase();
-  document.getElementById('user-avatar').textContent = initials;
+  const initials = (currentUser.name || currentUser.email || 'U').trim().charAt(0).toUpperCase();
+  const avatarEl = document.getElementById('user-avatar');
+  const dropdownAvatarEl = document.getElementById('dropdown-avatar');
+
+  if (currentUser.picture) {
+    const imgHtml = `<img src="${escapeHtml(currentUser.picture)}" alt="User avatar" />`;
+    avatarEl.innerHTML = imgHtml;
+    if (dropdownAvatarEl) dropdownAvatarEl.innerHTML = imgHtml;
+  } else {
+    avatarEl.textContent = initials;
+    if (dropdownAvatarEl) dropdownAvatarEl.textContent = initials;
+  }
+
   document.getElementById('user-name').textContent = currentUser.name || currentUser.email;
+  const ddName = document.getElementById('dropdown-user-name');
+  const ddEmail = document.getElementById('dropdown-user-email');
+  if (ddName) ddName.textContent = currentUser.name || 'QueryDesk User';
+  if (ddEmail) ddEmail.textContent = currentUser.email || '';
+
   renderOverview();
 }
 
@@ -3107,6 +3374,51 @@ function toggleSpeech() {
   utterance.onerror = resetListenUI;
 
   window.speechSynthesis.speak(utterance);
+}
+
+// ---- Profile Dropdown -----------------------------------------------------
+(function () {
+  const trigger = document.getElementById('header-user');
+  const dropdown = document.getElementById('profile-dropdown');
+  if (!trigger || !dropdown) return;
+
+  function toggleDropdown(e) {
+    e.stopPropagation();
+    const isOpen = dropdown.classList.toggle('show');
+    trigger.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+  }
+
+  function closeDropdown() {
+    if (dropdown.classList.contains('show')) {
+      dropdown.classList.remove('show');
+      trigger.setAttribute('aria-expanded', 'false');
+    }
+  }
+
+  trigger.addEventListener('click', toggleDropdown);
+  trigger.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      toggleDropdown(e);
+    }
+  });
+
+  // Close when clicking outside
+  document.addEventListener('click', (e) => {
+    if (!dropdown.contains(e.target) && !trigger.contains(e.target)) {
+      closeDropdown();
+    }
+  });
+
+  // Close on Escape
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') closeDropdown();
+  });
+})();
+
+function toggleDarkMode(e) {
+  if (e) e.stopPropagation();
+  document.body.classList.toggle('dark-mode');
 }
 </script>
 </body>
