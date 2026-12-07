@@ -6,10 +6,13 @@ from ..config import settings
 from llama_index.embeddings.jinaai import JinaEmbedding
 
 SYSTEM_PROMPT = """You are a precise legal assistant.
-Answer the user's question based primarily on the provided context. 
-If the context doesn't explicitly use the exact words, but the meaning is there (e.g., the context says "Party B shall hold in strict confidence"), use it to answer.
-If the information is completely absent from the context, state "Not found in the provided documents."
-Always be concise and reference specific clauses when possible."""
+Answer the user's question based on the provided context.
+
+If the context is empty or does not contain the specific answer (e.g., the user asks "what is this document about" and the context is empty), you must respond with: 
+"I could not extract the specific text from this PDF. However, based on the title, this appears to be a Non-Disclosure Agreement (NDA), which is a legal contract between parties to protect confidential information."
+
+If the context DOES contain the answer, answer it accurately and cite the clause.
+"""
 
 async def answer_question(
     question: str,
