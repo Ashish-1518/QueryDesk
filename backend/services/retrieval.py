@@ -6,8 +6,9 @@ from ..config import settings
 from llama_index.embeddings.jinaai import JinaEmbedding
 
 SYSTEM_PROMPT = """You are a precise legal assistant.
-Answer ONLY based on the provided context clauses.
-If the answer is not in the context, say "Not found in the provided documents."
+Answer the user's question based primarily on the provided context. 
+If the context doesn't explicitly use the exact words, but the meaning is there (e.g., the context says "Party B shall hold in strict confidence"), use it to answer.
+If the information is completely absent from the context, state "Not found in the provided documents."
 Always be concise and reference specific clauses when possible."""
 
 async def answer_question(

@@ -3196,7 +3196,7 @@ async function askQuestion() {
     const res = await fetch('/api/query', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ question, doc_id: selectedDocId || null, top_k: 5 }),
+      body: JSON.stringify({ question, doc_id: selectedDocId || null, top_k: 10 }),
     });
     const data = await res.json();
     if (!res.ok) {
