@@ -571,11 +571,11 @@
       box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
       transition: transform .2s ease;
     }
-    [data-theme="dark"] .toggle-switch,
+    [data-theme="dark"] #dark-mode-toggle,
     .toggle-switch.active {
       background: var(--accent);
     }
-    [data-theme="dark"] .toggle-switch::after,
+    [data-theme="dark"] #dark-mode-toggle::after,
     .toggle-switch.active::after {
       transform: translateX(15px);
     }
@@ -1720,6 +1720,157 @@
       color: var(--accent);
     }
 
+    /* ============================================================
+       VOICE SETTINGS MODAL
+    ============================================================ */
+    .voice-modal-box {
+      max-width: 520px;
+    }
+
+    .voice-modal-header-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .voice-modal-header-left .modal-icon {
+      margin-bottom: 0;
+    }
+
+    .voice-setting-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 13px 14px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      margin-bottom: 12px;
+      cursor: pointer;
+    }
+
+    .voice-setting-title {
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: var(--text-1);
+      margin-bottom: 2px;
+    }
+
+    .voice-setting-desc {
+      font-size: 0.775rem;
+      color: var(--text-3);
+      line-height: 1.4;
+    }
+
+    .voice-section-label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.8125rem;
+      font-weight: 600;
+      color: var(--text-1);
+      margin: 16px 0 8px;
+    }
+
+    .voice-rate-val {
+      font-weight: 700;
+      color: var(--accent);
+      font-size: 0.8125rem;
+    }
+
+    .voice-list {
+      max-height: 190px;
+      overflow-y: auto;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--bg);
+      padding: 6px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .voice-option {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 9px 12px;
+      border-radius: 8px;
+      text-align: left;
+      background: transparent;
+      color: var(--text-1);
+      transition: background 0.14s ease;
+    }
+
+    .voice-option:hover {
+      background: var(--surface);
+    }
+
+    .voice-option.selected {
+      background: var(--accent-lt2);
+    }
+
+    .voice-option-info {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .voice-option-name {
+      font-size: 0.83rem;
+      font-weight: 600;
+      color: var(--text-1);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .voice-option-lang {
+      font-size: 0.72rem;
+      color: var(--text-3);
+    }
+
+    .voice-option-check {
+      color: var(--accent);
+      flex-shrink: 0;
+      display: none;
+    }
+
+    .voice-option.selected .voice-option-check {
+      display: inline-flex;
+    }
+
+    .voice-empty-msg {
+      padding: 16px;
+      text-align: center;
+      font-size: 0.8125rem;
+      color: var(--text-3);
+    }
+
+    .voice-slider-wrap {
+      padding: 12px 14px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+    }
+
+    .voice-slider {
+      width: 100%;
+      accent-color: var(--accent);
+      cursor: pointer;
+      height: 6px;
+    }
+
+    .voice-slider-labels {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.74rem;
+      color: var(--text-3);
+      margin-top: 6px;
+    }
+
     #toast {
       position: fixed;
       bottom: 28px;
@@ -1900,6 +2051,17 @@
             Dark Mode
           </span>
           <span class="toggle-switch" id="dark-mode-toggle" role="switch" aria-checked="false" aria-label="Toggle dark mode"></span>
+        </button>
+
+        <button type="button" class="dropdown-item" id="voice-settings-trigger" role="menuitem">
+          <span class="dropdown-item-left">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+              <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+              <path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
+            </svg>
+            Voice Settings
+          </span>
         </button>
 
         <button type="button" class="dropdown-item" role="menuitem" onclick="showToast('Language is set to English.', 'success')">
@@ -2500,6 +2662,72 @@
   </div>
 </div>
 
+<!-- ============================================================
+     VOICE SETTINGS MODAL
+============================================================ -->
+<div class="modal-overlay" id="voice-settings-modal" role="dialog" aria-modal="true" aria-labelledby="voice-modal-title">
+  <div class="modal-box voice-modal-box">
+    <div class="modal-header">
+      <div class="voice-modal-header-left">
+        <div class="modal-icon">
+          <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+            <path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
+          </svg>
+        </div>
+        <div>
+          <p class="modal-title" id="voice-modal-title">Voice Customization</p>
+          <p class="modal-subtitle">Customize text-to-speech playback for AI responses.</p>
+        </div>
+      </div>
+      <button type="button" class="modal-close" id="voice-close-btn" aria-label="Close">
+        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 256 256" aria-hidden="true">
+          <path fill="currentColor" d="M205.66 194.34a8 8 0 0 1-11.32 11.32L128 139.31l-66.34 66.35a8 8 0 0 1-11.32-11.32L116.69 128 50.34 61.66a8 8 0 0 1 11.32-11.32L128 116.69l66.34-66.35a8 8 0 0 1 11.32 11.32L139.31 128Z"/>
+        </svg>
+      </button>
+    </div>
+
+    <div class="modal-body" style="margin-bottom: 0;">
+      <div class="voice-setting-row" id="enable-voice-row" role="button" tabindex="0">
+        <div>
+          <div class="voice-setting-title">Enable Voice Responses</div>
+          <div class="voice-setting-desc">Allow reading AI answers aloud using Text-to-Speech.</div>
+        </div>
+        <span class="toggle-switch active" id="enable-voice-toggle" role="switch" aria-checked="true" aria-label="Enable Voice Responses"></span>
+      </div>
+
+      <div class="voice-setting-row" id="auto-speak-row" role="button" tabindex="0">
+        <div>
+          <div class="voice-setting-title">Auto-Speak Responses</div>
+          <div class="voice-setting-desc">Automatically read answers aloud after they are generated.</div>
+        </div>
+        <span class="toggle-switch" id="auto-speak-toggle" role="switch" aria-checked="false" aria-label="Auto-Speak Responses"></span>
+      </div>
+
+      <div class="voice-section-label">
+        <span>Select Voice</span>
+      </div>
+      <div class="voice-list" id="voice-list" role="listbox" aria-label="Available voices">
+        <div class="voice-empty-msg">Loading available voices...</div>
+      </div>
+
+      <div class="voice-section-label">
+        <span>Speech Rate</span>
+        <span class="voice-rate-val" id="speech-rate-value">1.0x</span>
+      </div>
+      <div class="voice-slider-wrap">
+        <input type="range" id="speech-rate-slider" class="voice-slider" min="0.5" max="2.0" step="0.1" value="1.0" aria-label="Speech rate" />
+        <div class="voice-slider-labels">
+          <span>Slow</span>
+          <span>1.0x</span>
+          <span>Fast</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
 <div id="toast" role="status" aria-live="polite">
   <svg class="toast-icon" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 256 256" id="toast-icon" aria-hidden="true">
     <path fill="currentColor" d="M173.66 98.34a8 8 0 0 1 0 11.32l-56 56a8 8 0 0 1-11.32 0l-24-24a8 8 0 0 1 11.32-11.32L112 148.69l50.34-50.35a8 8 0 0 1 11.32 0ZM232 128A104 104 0 1 1 128 24a104.11 104.11 0 0 1 104 104Zm-16 0a88 88 0 1 0-88 88 88.1 88.1 0 0 0 88-88Z"/>
@@ -2728,6 +2956,10 @@ function renderAnswer(answer, citations) {
   void answerArea.offsetWidth;
   answerArea.style.display = 'block';
   answerArea.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+
+  if (localStorage.getItem('autoSpeak') === 'true' && localStorage.getItem('enableVoice') !== 'false') {
+    toggleSpeech();
+  }
 }
 
 // ---- Lawyer search --------------------------------------------------------
@@ -3475,6 +3707,10 @@ function toggleSpeech() {
     showToast('Text-to-speech is not supported in this browser.', 'error');
     return;
   }
+  if (localStorage.getItem('enableVoice') === 'false') {
+    showToast('Voice responses are disabled in Voice Settings.', 'error');
+    return;
+  }
   const listenBtn = document.getElementById('listen-btn');
   const answerText = document.getElementById('answer-text').textContent.trim();
 
@@ -3486,8 +3722,13 @@ function toggleSpeech() {
   if (!answerText) return;
 
   const utterance = new SpeechSynthesisUtterance(answerText);
-  utterance.lang = 'en-US';
-  utterance.rate = 1.0;
+  const savedVoiceName = localStorage.getItem('voiceName');
+  if (savedVoiceName) {
+    const matchedVoice = window.speechSynthesis.getVoices().find((v) => v.name === savedVoiceName);
+    if (matchedVoice) utterance.voice = matchedVoice;
+  }
+  utterance.lang = utterance.voice ? utterance.voice.lang : 'en-US';
+  utterance.rate = parseFloat(localStorage.getItem('speechRate') || 1.0);
 
   utterance.onstart = () => {
     if (listenBtn) {
@@ -3636,6 +3877,149 @@ function toggleSpeech() {
     rowEl.addEventListener('click', (e) => {
       if (e.target !== toggleEl) handleThemeToggle(e);
     });
+  }
+})();
+
+// ---- Voice Settings Modal -------------------------------------------------
+(function () {
+  const triggerBtn = document.getElementById('voice-settings-trigger');
+  const modal = document.getElementById('voice-settings-modal');
+  const closeBtn = document.getElementById('voice-close-btn');
+  const profileDropdown = document.getElementById('profile-dropdown');
+  const headerUser = document.getElementById('header-user');
+
+  const enableRow = document.getElementById('enable-voice-row');
+  const enableToggle = document.getElementById('enable-voice-toggle');
+  const autoSpeakRow = document.getElementById('auto-speak-row');
+  const autoSpeakToggle = document.getElementById('auto-speak-toggle');
+  const voiceListEl = document.getElementById('voice-list');
+  const rateSlider = document.getElementById('speech-rate-slider');
+  const rateValueEl = document.getElementById('speech-rate-value');
+
+  if (!modal) return;
+
+  function syncSwitch(el, isOn) {
+    if (!el) return;
+    el.classList.toggle('active', isOn);
+    el.setAttribute('aria-checked', isOn ? 'true' : 'false');
+  }
+
+  let enableVoice = localStorage.getItem('enableVoice') !== 'false';
+  let autoSpeak = localStorage.getItem('autoSpeak') === 'true';
+  let savedRate = parseFloat(localStorage.getItem('speechRate') || '1.0');
+  if (Number.isNaN(savedRate) || savedRate < 0.5 || savedRate > 2.0) savedRate = 1.0;
+
+  syncSwitch(enableToggle, enableVoice);
+  syncSwitch(autoSpeakToggle, autoSpeak);
+  if (rateSlider && rateValueEl) {
+    rateSlider.value = savedRate.toFixed(1);
+    rateValueEl.textContent = `${savedRate.toFixed(1)}x`;
+  }
+
+  function closeVoiceModal() {
+    modal.classList.remove('open');
+  }
+
+  if (triggerBtn) {
+    triggerBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (profileDropdown) profileDropdown.classList.remove('show');
+      if (headerUser) headerUser.setAttribute('aria-expanded', 'false');
+      populateVoices();
+      modal.classList.add('open');
+    });
+  }
+
+  if (closeBtn) closeBtn.addEventListener('click', closeVoiceModal);
+  modal.addEventListener('click', (e) => {
+    if (e.target === modal) closeVoiceModal();
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') closeVoiceModal();
+  });
+
+  if (enableRow && enableToggle) {
+    enableRow.addEventListener('click', () => {
+      enableVoice = !enableVoice;
+      localStorage.setItem('enableVoice', String(enableVoice));
+      syncSwitch(enableToggle, enableVoice);
+      if (!enableVoice && 'speechSynthesis' in window && window.speechSynthesis.speaking) {
+        window.speechSynthesis.cancel();
+        if (typeof resetListenUI === 'function') resetListenUI();
+      }
+    });
+  }
+
+  if (autoSpeakRow && autoSpeakToggle) {
+    autoSpeakRow.addEventListener('click', () => {
+      autoSpeak = !autoSpeak;
+      localStorage.setItem('autoSpeak', String(autoSpeak));
+      syncSwitch(autoSpeakToggle, autoSpeak);
+    });
+  }
+
+  if (rateSlider && rateValueEl) {
+    rateSlider.addEventListener('input', () => {
+      const val = parseFloat(rateSlider.value).toFixed(1);
+      rateValueEl.textContent = `${val}x`;
+      localStorage.setItem('speechRate', val);
+    });
+  }
+
+  function populateVoices() {
+    if (!voiceListEl) return;
+    if (!('speechSynthesis' in window)) {
+      voiceListEl.innerHTML = '<div class="voice-empty-msg">Speech synthesis is not supported in this browser.</div>';
+      return;
+    }
+
+    const voices = window.speechSynthesis.getVoices();
+    if (!voices || voices.length === 0) {
+      voiceListEl.innerHTML = '<div class="voice-empty-msg">No system voices available yet.</div>';
+      return;
+    }
+
+    let selectedVoice = localStorage.getItem('voiceName');
+    if (!selectedVoice || !voices.some((v) => v.name === selectedVoice)) {
+      const def = voices.find((v) => v.default) || voices[0];
+      selectedVoice = def ? def.name : '';
+      if (selectedVoice) localStorage.setItem('voiceName', selectedVoice);
+    }
+
+    voiceListEl.innerHTML = '';
+    voices.forEach((voice) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'voice-option' + (voice.name === selectedVoice ? ' selected' : '');
+      btn.setAttribute('role', 'option');
+      btn.setAttribute('aria-selected', voice.name === selectedVoice ? 'true' : 'false');
+      btn.innerHTML = `
+        <div class="voice-option-info">
+          <div class="voice-option-name">${escapeHtml(voice.name)}</div>
+          <div class="voice-option-lang">${escapeHtml(voice.lang)}</div>
+        </div>
+        <span class="voice-option-check" aria-hidden="true">
+          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="20 6 9 17 4 12"/>
+          </svg>
+        </span>
+      `;
+      btn.addEventListener('click', () => {
+        localStorage.setItem('voiceName', voice.name);
+        voiceListEl.querySelectorAll('.voice-option').forEach((el) => {
+          el.classList.remove('selected');
+          el.setAttribute('aria-selected', 'false');
+        });
+        btn.classList.add('selected');
+        btn.setAttribute('aria-selected', 'true');
+      });
+      voiceListEl.appendChild(btn);
+    });
+  }
+
+  populateVoices();
+  if ('speechSynthesis' in window && 'onvoiceschanged' in window.speechSynthesis) {
+    window.speechSynthesis.addEventListener('voiceschanged', populateVoices);
   }
 })();
 
