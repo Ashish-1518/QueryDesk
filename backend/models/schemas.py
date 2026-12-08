@@ -29,8 +29,14 @@ class DocumentInfo(BaseModel):
 class DocumentUploadResponse(BaseModel):
     doc_id: str
     filename: str
-    num_chunks: int
+    num_chunks: int = 0
+    status: str = "processing"
     message: str
+
+
+class DocumentStatusResponse(BaseModel):
+    doc_id: str
+    status: str
 
 
 # ---------------------------------------------------------------------------

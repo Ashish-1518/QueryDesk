@@ -3045,7 +3045,9 @@ function renderDocList() {
   for (const doc of documents) {
     const opt = document.createElement('option');
     opt.value = doc.doc_id;
-    opt.textContent = doc.file_name;
+    const isProcessing = doc.status === 'processing';
+    opt.textContent = isProcessing ? `${doc.file_name} (Processing...)` : doc.file_name;
+    if (isProcessing) opt.disabled = true;
     scope.appendChild(opt);
   }
   renderDocumentsGrid();
@@ -3084,9 +3086,12 @@ function renderDocumentsGrid() {
     const card = document.createElement('div');
     card.className = 'doc-grid-card';
 
-    const subtitle = doc.file_size
-      ? doc.file_size
-      : (doc.num_chunks ? `${doc.num_chunks} indexed chunks` : 'Uploaded recently');
+    const isProcessing = doc.status === 'processing';
+    const subtitle = isProcessing
+      ? 'Processing...'
+      : (doc.file_size
+        ? doc.file_size
+        : (doc.num_chunks ? `${doc.num_chunks} indexed chunks` : 'Uploaded recently'));
 
     card.innerHTML = `
       <div class="doc-card-top">
@@ -3100,11 +3105,11 @@ function renderDocumentsGrid() {
         </div>
         <div class="doc-card-meta">
           <div class="doc-card-name" title="${escapeHtml(doc.file_name)}">${escapeHtml(doc.file_name)}</div>
-          <div class="doc-card-sub">${escapeHtml(subtitle)}</div>
+          <div class="doc-card-sub" style="${isProcessing ? 'color: #9CA3AF;' : ''}">${escapeHtml(subtitle)}</div>
         </div>
       </div>
       <div class="doc-card-actions">
-        <button type="button" class="btn-doc-ask">Ask AI &rarr;</button>
+        <button type="button" class="btn-doc-ask" ${isProcessing ? 'disabled style="opacity:0.5;cursor:not-allowed;"' : ''}>Ask AI &rarr;</button>
         <button type="button" class="btn-doc-delete">Delete</button>
       </div>
     `;
@@ -3136,7 +3141,30 @@ function selectDoc(docId) {
   document.getElementById('doc-scope').value = selectedDocId || '';
 }
 
-// ---- File upload ----------------------------------------------------------
+// ---- File upload & background status polling ------------------------------
+function pollDocumentStatus(docId, filename) {
+  const intervalId = setInterval(async () => {
+    try {
+      const res = await fetch(`/api/documents/${encodeURIComponent(docId)}/status`);
+      if (!res.ok) return;
+      const data = await res.json();
+      if (data.status === 'ready') {
+        clearInterval(intervalId);
+        const target = documents.find((d) => d.doc_id === docId);
+        if (target) target.status = 'ready';
+        renderDocList();
+        const statusEl = document.getElementById('upload-status');
+        if (statusEl) {
+          statusEl.className = 'success';
+          statusEl.textContent = `${filename} — ready`;
+          setTimeout(() => { statusEl.textContent = ''; }, 4000);
+        }
+        showToast(`${filename} is ready!`, 'success');
+      }
+    } catch { /* retry on next tick */ }
+  }, 2000);
+}
+
 document.getElementById('file-input').addEventListener('change', async (e) => {
   const file = e.target.files[0];
   if (!file) return;
@@ -3157,13 +3185,21 @@ document.getElementById('file-input').addEventListener('change', async (e) => {
       status.textContent = data.detail || 'Upload failed.';
       showToast(data.detail || 'Upload failed.', 'error');
     } else {
-      status.className = 'success';
-      status.textContent = `${data.filename} — ${data.num_chunks} chunks indexed`;
-      documents.push({ doc_id: data.doc_id, file_name: data.filename });
+      const docStatus = data.status || 'processing';
+      documents.push({ doc_id: data.doc_id, file_name: data.filename, status: docStatus });
       renderDocList();
-      selectDoc(data.doc_id);
-      showToast(`Uploaded ${data.filename}`, 'success');
-      setTimeout(() => { status.textContent = ''; }, 4000);
+
+      if (docStatus === 'processing') {
+        status.className = '';
+        status.textContent = `${data.filename} — Processing...`;
+        pollDocumentStatus(data.doc_id, data.filename);
+      } else {
+        status.className = 'success';
+        status.textContent = `${data.filename} — ${data.num_chunks} chunks indexed`;
+        selectDoc(data.doc_id);
+        showToast(`Uploaded ${data.filename}`, 'success');
+        setTimeout(() => { status.textContent = ''; }, 4000);
+      }
     }
   } catch {
     status.className = 'error';
@@ -3669,6 +3705,7 @@ function renderOverview() {
     for (const doc of recent) {
       const item = document.createElement('div');
       item.className = 'recent-doc-item';
+      const isProcessing = doc.status === 'processing';
       item.innerHTML = `
         <div class="recent-doc-icon">
           <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 256 256" aria-hidden="true">
@@ -3677,9 +3714,9 @@ function renderOverview() {
         </div>
         <div style="flex:1;min-width:0;">
           <p class="recent-doc-name">${escapeHtml(doc.file_name)}</p>
-          <p class="recent-doc-meta">Indexed document</p>
+          <p class="recent-doc-meta" style="${isProcessing ? 'color: #9CA3AF;' : ''}">${isProcessing ? 'Processing...' : 'Indexed document'}</p>
         </div>
-        <button class="btn-view-doc" onclick="selectDoc('${escapeHtml(doc.doc_id)}'); switchTab('qa');">Ask</button>
+        <button class="btn-view-doc" ${isProcessing ? 'disabled style="opacity:0.5;cursor:not-allowed;"' : `onclick="selectDoc('${escapeHtml(doc.doc_id)}'); switchTab('qa');"`}>${isProcessing ? 'Processing...' : 'Ask'}</button>
       `;
       recentEl.appendChild(item);
     }
