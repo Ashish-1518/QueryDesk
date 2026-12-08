@@ -394,16 +394,47 @@
       left: 0;
       z-index: 2;
       pointer-events: none;
-      color: #FFFFFF;
-      -webkit-text-stroke: 1px rgba(26, 107, 90, 0.25);
-      mask-image: radial-gradient(circle 150px at var(--mouse-x, 50%) var(--mouse-y, 50%), black 0%, transparent 100%);
-      -webkit-mask-image: radial-gradient(circle 150px at var(--mouse-x, 50%) var(--mouse-y, 50%), black 0%, transparent 100%);
+      color: transparent;
+      background-image:
+        repeating-linear-gradient(
+          -45deg,
+          rgba(255, 255, 255, 0.08) 0px,
+          rgba(255, 255, 255, 0.08) 2px,
+          transparent 2px,
+          transparent 10px
+        ),
+        linear-gradient(
+          135deg,
+          #1A6B5A 0%,
+          #2DD4BF 35%,
+          #D4A373 68%,
+          #4F46E5 100%
+        );
+      background-size: 100% 100%;
+      background-clip: text;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      mask-image: radial-gradient(circle 350px at var(--mouse-x, 50%) var(--mouse-y, 50%), black 0%, rgba(0, 0, 0, 0.5) 40%, transparent 80%);
+      -webkit-mask-image: radial-gradient(circle 350px at var(--mouse-x, 50%) var(--mouse-y, 50%), black 0%, rgba(0, 0, 0, 0.5) 40%, transparent 80%);
       will-change: mask-image, -webkit-mask-image;
     }
 
     [data-theme="dark"] .hero-masked-text.reveal-text {
-      color: #121212;
-      -webkit-text-stroke: 1px rgba(45, 212, 191, 0.35);
+      background-image:
+        repeating-linear-gradient(
+          -45deg,
+          rgba(0, 0, 0, 0.12) 0px,
+          rgba(0, 0, 0, 0.12) 2px,
+          transparent 2px,
+          transparent 10px
+        ),
+        linear-gradient(
+          135deg,
+          #2DD4BF 0%,
+          #F9F7F4 42%,
+          #E6D5B8 72%,
+          #14B8A6 100%
+        );
     }
 
     @media (max-width: 1024px) {
