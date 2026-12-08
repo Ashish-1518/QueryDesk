@@ -1774,7 +1774,7 @@
                 d="M213.66 82.34l-56-56A8 8 0 0 0 152 24H56a16 16 0 0 0-16 16v176a16 16 0 0 0 16 16h144a16 16 0 0 0 16-16V88a8 8 0 0 0-2.34-5.66ZM160 51.31 188.69 80H160ZM200 216H56V40h88v48a8 8 0 0 0 8 8h48v120Z" />
             </svg>
           </div>
-          <span class="stat-number">10,000+</span>
+          <span class="stat-number" data-target="10000" data-suffix="+">0</span>
           <span class="stat-label">Documents Analyzed</span>
         </div>
 
@@ -1785,7 +1785,7 @@
                 d="M239.95 158.84 196 65.52V40a12 12 0 0 0-24 0v7.43l-32-14.22-32 14.22V40a12 12 0 0 0-24 0v25.52L40.05 158.84A12 12 0 0 0 40 161a52 52 0 0 0 104 0 12 12 0 0 0-.05-2.16L102.4 76l25.6-11.37L153.6 76l-41.55 82.84A12 12 0 0 0 112 161a52 52 0 0 0 104 0 12 12 0 0 0-.05-2.16ZM68 189a28 28 0 0 1-27.44-22h54.88A28 28 0 0 1 68 189Zm120 0a28 28 0 0 1-27.44-22h54.88A28 28 0 0 1 188 189Z" />
             </svg>
           </div>
-          <span class="stat-number">500+</span>
+          <span class="stat-number" data-target="500" data-suffix="+">0</span>
           <span class="stat-label">Verified Lawyers</span>
         </div>
 
@@ -1796,7 +1796,7 @@
                 d="M208 40H48a16 16 0 0 0-16 16v58.78c0 89.61 75.82 119.34 91 124.39a15.53 15.53 0 0 0 10 0c15.2-5.05 91-34.78 91-124.39V56a16 16 0 0 0-16-16Zm0 74.79c0 78.42-66.35 104.62-80 109.18-13.53-4.51-80-30.69-80-109.18V56h160ZM90.34 133.66a8 8 0 0 1 11.32-11.32L116 136.69l38.34-38.35a8 8 0 0 1 11.32 11.32l-44 44a8 8 0 0 1-11.32 0Z" />
             </svg>
           </div>
-          <span class="stat-number">99.9%</span>
+          <span class="stat-number" data-target="99.9" data-suffix="%">0</span>
           <span class="stat-label">Uptime</span>
         </div>
 
@@ -1807,7 +1807,7 @@
                 d="M234.29 114.85l-45 38.83L203 211.75a16.4 16.4 0 0 1-24.5 17.82L128 198.49l-50.53 31.08A16.4 16.4 0 0 1 53 211.75l13.76-58.07-45-38.83A16.46 16.46 0 0 1 31.08 86l59-4.76 22.76-55.08a16.36 16.36 0 0 1 30.27 0l22.75 55.08 59 4.76a16.46 16.46 0 0 1 9.37 28.86Z" />
             </svg>
           </div>
-          <span class="stat-number">4.9/5</span>
+          <span class="stat-number" data-target="4.9" data-suffix="/5">0</span>
           <span class="stat-label">User Rating</span>
         </div>
       </div>
@@ -2328,6 +2328,64 @@
       }, { threshold: 0.12 });
 
       elements.forEach(el => observer.observe(el));
+    })();
+
+    function animateValue(element, start, end, duration, suffix, isDecimal) {
+      let startTime = null;
+      function step(timestamp) {
+        if (!startTime) startTime = timestamp;
+        const elapsed = timestamp - startTime;
+        const progress = Math.min(elapsed / duration, 1);
+        const eased = 1 - Math.pow(1 - progress, 3);
+        const current = start + (end - start) * eased;
+
+        if (progress < 1) {
+          element.textContent = (isDecimal
+            ? current.toFixed(1)
+            : Math.floor(current).toLocaleString('en-US')) + suffix;
+          requestAnimationFrame(step);
+        } else {
+          element.textContent = (isDecimal
+            ? end.toFixed(1)
+            : end.toLocaleString('en-US')) + suffix;
+        }
+      }
+      requestAnimationFrame(step);
+    }
+
+    (function () {
+      const statNumbers = document.querySelectorAll('.stat-number[data-target]');
+      if (!statNumbers.length) return;
+
+      const formatFinal = (el) => {
+        const raw = el.dataset.target;
+        const suffix = el.dataset.suffix || '';
+        const isDecimal = raw.includes('.');
+        const target = parseFloat(raw);
+        el.textContent = (isDecimal
+          ? target.toFixed(1)
+          : target.toLocaleString('en-US')) + suffix;
+      };
+
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches || !('IntersectionObserver' in window)) {
+        statNumbers.forEach(formatFinal);
+        return;
+      }
+
+      const statObserver = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+          if (!entry.isIntersecting) return;
+          const el = entry.target;
+          const raw = el.dataset.target;
+          const suffix = el.dataset.suffix || '';
+          const isDecimal = raw.includes('.');
+          const target = parseFloat(raw);
+          animateValue(el, 0, target, 2000, suffix, isDecimal);
+          statObserver.unobserve(el);
+        });
+      }, { threshold: 0.25 });
+
+      statNumbers.forEach(el => statObserver.observe(el));
     })();
   </script>
 
