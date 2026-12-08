@@ -35,29 +35,34 @@ async def ingest_document(file_bytes: bytes, filename: str, user_id: str) -> dic
     splitter = SentenceSplitter(chunk_size=512, chunk_overlap=64)
     nodes = splitter.get_nodes_from_documents(documents)
 
-    # Directly upload to Qdrant (bypassing LlamaIndex's async wrappers)
-    points = []
-    for i, node in enumerate(nodes):
-        # Generate embedding for each chunk
-        vector = embed_model.get_text_embedding(node.get_text())
-        
-        points.append(
+    # 1. Filter out empty chunks and extract text
+    non_empty_nodes = [node for node in nodes if node.get_text().strip()]
+    texts = [node.get_text() for node in non_empty_nodes]
+
+    if texts:
+        # 2. Embed all chunks in ONE batch call
+        vectors = embed_model.get_text_embedding_batch(texts)
+
+        # 3. Create all points
+        points = [
             models.PointStruct(
                 id=str(uuid.uuid4()),
                 vector=vector,
                 payload={
-                    "text": node.get_text(),
+                    "text": text,
                     "doc_id": doc_id,
                     "file_name": filename,
                     "user_id": user_id,
-                    "page_label": node.metadata.get("page_label", "1")
-                }
+                    "page_label": node.metadata.get("page_label", "1"),
+                },
             )
+            for node, text, vector in zip(non_empty_nodes, texts, vectors)
+        ]
+
+        # 4. Upload all points to Qdrant in ONE call
+        qdrant_client.upsert(
+            collection_name=settings.qdrant_collection,
+            points=points,
         )
 
-    qdrant_client.upsert(
-        collection_name=settings.qdrant_collection,
-        points=points
-    )
-
-    return {"doc_id": doc_id, "filename": filename, "num_chunks": len(nodes)}
+    return {"doc_id": doc_id, "filename": filename, "num_chunks": len(texts)}
