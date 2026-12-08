@@ -1486,6 +1486,38 @@
         animation: none;
       }
     }
+
+    /* ============================================================
+       PAGE TRANSITION OVERLAY (TO DASHBOARD)
+    ============================================================ */
+    #page-transition-overlay {
+      position: fixed;
+      inset: 0;
+      background: var(--accent);
+      z-index: 9999;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.4s ease;
+    }
+
+    .transition-logo {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      color: #FFFFFF;
+      font-size: 1.6rem;
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      transform: scale(0.92);
+      transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    #page-transition-overlay.active .transition-logo {
+      transform: scale(1.06);
+    }
   </style>
 </head>
 
@@ -1579,7 +1611,7 @@
         <div id="nav-user">
           <div class="nav-avatar" id="nav-avatar">U</div>
           <span class="nav-user-name" id="nav-user-name">User</span>
-          <a href="/app" class="btn-nav-primary">Open Dashboard</a>
+          <a href="/app" class="btn-nav-primary" id="open-dashboard-btn">Open Dashboard</a>
         </div>
       </div>
     </div>
@@ -2515,7 +2547,33 @@
         textStack.style.setProperty('--y2', '50%');
       });
     })();
+
+    (function () {
+      const openDashBtn = document.getElementById('open-dashboard-btn');
+      const overlay = document.getElementById('page-transition-overlay');
+      if (!openDashBtn || !overlay) return;
+
+      openDashBtn.addEventListener('click', (e) => {
+        e.preventDefault();
+        overlay.style.pointerEvents = 'auto';
+        overlay.style.opacity = '1';
+        overlay.classList.add('active');
+        setTimeout(() => {
+          window.location.href = '/app';
+        }, 400);
+      });
+    })();
   </script>
+
+  <div id="page-transition-overlay" aria-hidden="true">
+    <div class="transition-logo">
+      <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 256 256" fill="none" aria-hidden="true">
+        <path fill="#FFFFFF"
+          d="M239.95 158.84 196 65.52V40a12 12 0 0 0-24 0v7.43l-32-14.22-32 14.22V40a12 12 0 0 0-24 0v25.52L40.05 158.84A12 12 0 0 0 40 161a52 52 0 0 0 104 0 12 12 0 0 0-.05-2.16L102.4 76l25.6-11.37L153.6 76l-41.55 82.84A12 12 0 0 0 112 161a52 52 0 0 0 104 0 12 12 0 0 0-.05-2.16ZM68 189a28 28 0 0 1-27.44-22h54.88A28 28 0 0 1 68 189Zm0-46H49.6L68 106.52 86.4 143Zm120 46a28 28 0 0 1-27.44-22h54.88A28 28 0 0 1 188 189Zm-18.4-46L188 106.52 206.4 143Z" />
+      </svg>
+      <span>QueryDesk</span>
+    </div>
+  </div>
 
 </body>
 </html>
