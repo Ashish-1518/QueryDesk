@@ -267,10 +267,13 @@
       top: 100%;
       left: 0;
       color: var(--accent);
+      white-space: nowrap;
     }
 
     .nav-link:hover .nav-text,
-    .nav-link:hover .nav-text-hover {
+    .nav-link:hover .nav-text-hover,
+    .footer-link:hover .nav-text,
+    .footer-link:hover .nav-text-hover {
       transform: translateY(-100%);
     }
 
@@ -906,13 +909,19 @@
       gap: 11px;
     }
 
-    .footer-links a {
+    .footer-links a,
+    .footer-link {
+      display: inline-flex;
+      align-items: center;
       font-size: 0.875rem;
       color: var(--text-2);
+      text-decoration: none;
       transition: color 0.15s ease;
     }
-    .footer-links a:hover {
+    .footer-links a:hover,
+    .footer-link:hover {
       color: var(--accent);
+      text-decoration: none;
     }
 
     /* Newsletter Section */
@@ -1996,10 +2005,10 @@
         <div>
           <h4 class="footer-col-title">Quick Links</h4>
           <ul class="footer-links">
-            <li><a href="#hero">Home</a></li>
-            <li><a href="/app">Dashboard</a></li>
-            <li><a href="#pricing" onclick="openPricingModal(); return false;">Pricing</a></li>
-            <li><a href="#how-it-works">About Us</a></li>
+            <li><a href="#hero" class="footer-link"><span class="nav-text-wrapper"><span class="nav-text">Home</span><span class="nav-text nav-text-hover" aria-hidden="true">Home</span></span></a></li>
+            <li><a href="/app" class="footer-link"><span class="nav-text-wrapper"><span class="nav-text">Dashboard</span><span class="nav-text nav-text-hover" aria-hidden="true">Dashboard</span></span></a></li>
+            <li><a href="#pricing" class="footer-link" onclick="openPricingModal(); return false;"><span class="nav-text-wrapper"><span class="nav-text">Pricing</span><span class="nav-text nav-text-hover" aria-hidden="true">Pricing</span></span></a></li>
+            <li><a href="#how-it-works" class="footer-link"><span class="nav-text-wrapper"><span class="nav-text">About Us</span><span class="nav-text nav-text-hover" aria-hidden="true">About Us</span></span></a></li>
           </ul>
         </div>
 
@@ -2007,10 +2016,10 @@
         <div>
           <h4 class="footer-col-title">Our Services</h4>
           <ul class="footer-links">
-            <li><a href="#features">Document Analysis</a></li>
-            <li><a href="#features">AI Drafting</a></li>
-            <li><a href="#features">Lawyer Matching</a></li>
-            <li><a href="#features">Email Delivery</a></li>
+            <li><a href="#features" class="footer-link"><span class="nav-text-wrapper"><span class="nav-text">Document Analysis</span><span class="nav-text nav-text-hover" aria-hidden="true">Document Analysis</span></span></a></li>
+            <li><a href="#features" class="footer-link"><span class="nav-text-wrapper"><span class="nav-text">AI Drafting</span><span class="nav-text nav-text-hover" aria-hidden="true">AI Drafting</span></span></a></li>
+            <li><a href="#features" class="footer-link"><span class="nav-text-wrapper"><span class="nav-text">Lawyer Matching</span><span class="nav-text nav-text-hover" aria-hidden="true">Lawyer Matching</span></span></a></li>
+            <li><a href="#features" class="footer-link"><span class="nav-text-wrapper"><span class="nav-text">Email Delivery</span><span class="nav-text nav-text-hover" aria-hidden="true">Email Delivery</span></span></a></li>
           </ul>
         </div>
 
@@ -2018,10 +2027,10 @@
         <div>
           <h4 class="footer-col-title">Legal</h4>
           <ul class="footer-links">
-            <li><a href="#footer">Terms &amp; Conditions</a></li>
-            <li><a href="#footer">Privacy Policy</a></li>
-            <li><a href="#footer">Disclaimer</a></li>
-            <li><a href="#footer">Cookie Policy</a></li>
+            <li><a href="#footer" class="footer-link"><span class="nav-text-wrapper"><span class="nav-text">Terms &amp; Conditions</span><span class="nav-text nav-text-hover" aria-hidden="true">Terms &amp; Conditions</span></span></a></li>
+            <li><a href="#footer" class="footer-link"><span class="nav-text-wrapper"><span class="nav-text">Privacy Policy</span><span class="nav-text nav-text-hover" aria-hidden="true">Privacy Policy</span></span></a></li>
+            <li><a href="#footer" class="footer-link"><span class="nav-text-wrapper"><span class="nav-text">Disclaimer</span><span class="nav-text nav-text-hover" aria-hidden="true">Disclaimer</span></span></a></li>
+            <li><a href="#footer" class="footer-link"><span class="nav-text-wrapper"><span class="nav-text">Cookie Policy</span><span class="nav-text nav-text-hover" aria-hidden="true">Cookie Policy</span></span></a></li>
           </ul>
         </div>
       </div>
