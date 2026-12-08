@@ -240,13 +240,44 @@
     }
 
     .nav-link {
+      display: inline-flex;
+      align-items: center;
+      font-family: inherit;
       font-size: 0.875rem;
       font-weight: 500;
       color: var(--text-2);
-      transition: color 0.15s ease;
+      text-decoration: none;
     }
-    .nav-link:hover {
+
+    .nav-text-wrapper {
+      display: inline-block;
+      position: relative;
+      overflow: hidden;
+      line-height: 1.25;
+      height: 1.25em;
+    }
+
+    .nav-text {
+      display: block;
+      transition: transform 0.3s cubic-bezier(0.76, 0, 0.24, 1);
+    }
+
+    .nav-text-hover {
+      position: absolute;
+      top: 100%;
+      left: 0;
       color: var(--accent);
+    }
+
+    .nav-link:hover .nav-text,
+    .nav-link:hover .nav-text-hover {
+      transform: translateY(-100%);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .nav-text {
+        transition: none;
+      }
     }
 
     .nav-actions {
@@ -1482,10 +1513,30 @@
       </a>
 
       <nav class="nav-links" aria-label="Primary navigation">
-        <a href="#features" class="nav-link">Features</a>
-        <a href="#pricing" class="nav-link" onclick="openPricingModal(event)">Pricing</a>
-        <a href="#how-it-works" class="nav-link">How It Works</a>
-        <a href="#testimonials" class="nav-link">Testimonials</a>
+        <a href="#features" class="nav-link">
+          <span class="nav-text-wrapper">
+            <span class="nav-text">Features</span>
+            <span class="nav-text nav-text-hover" aria-hidden="true">Features</span>
+          </span>
+        </a>
+        <a href="#pricing" class="nav-link" onclick="openPricingModal(event)">
+          <span class="nav-text-wrapper">
+            <span class="nav-text">Pricing</span>
+            <span class="nav-text nav-text-hover" aria-hidden="true">Pricing</span>
+          </span>
+        </a>
+        <a href="#how-it-works" class="nav-link">
+          <span class="nav-text-wrapper">
+            <span class="nav-text">How It Works</span>
+            <span class="nav-text nav-text-hover" aria-hidden="true">How It Works</span>
+          </span>
+        </a>
+        <a href="#testimonials" class="nav-link">
+          <span class="nav-text-wrapper">
+            <span class="nav-text">Testimonials</span>
+            <span class="nav-text nav-text-hover" aria-hidden="true">Testimonials</span>
+          </span>
+        </a>
       </nav>
 
       <div class="nav-actions">
