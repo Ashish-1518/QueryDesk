@@ -115,9 +115,7 @@
       line-height: 1.6;
       min-height: 100vh;
       margin: 0;
-      visibility: hidden;
     }
-    body.ready { visibility: visible; }
 
     a { color: var(--accent); text-decoration: none; }
     a:hover { text-decoration: underline; }
@@ -2140,9 +2138,60 @@
       .doc-paper-footer { grid-template-columns: 1fr; }
       .doc-actions-bar { flex-direction: column; align-items: stretch; gap: 12px; }
     }
+
+    /* ============================================================
+       DASHBOARD PRELOADER
+    ============================================================ */
+    #dashboard-preloader {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background: var(--surface);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      opacity: 1;
+      transition: opacity 0.45s ease;
+    }
+
+    #dashboard-preloader.fade-out {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .dashboard-spinner {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      border: 3px solid var(--border);
+      border-top-color: #1A6B5A;
+      animation: dash-spin 0.8s linear infinite;
+    }
+
+    [data-theme="dark"] .dashboard-spinner {
+      border-top-color: var(--accent);
+    }
+
+    @keyframes dash-spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .dashboard-preloader-text {
+      font-size: 0.9rem;
+      font-weight: 500;
+      color: var(--text-3);
+      letter-spacing: 0.01em;
+    }
   </style>
 </head>
 <body>
+
+<div id="dashboard-preloader" role="status" aria-label="Loading your workspace">
+  <div class="dashboard-spinner" aria-hidden="true"></div>
+  <p class="dashboard-preloader-text">Loading your workspace...</p>
+</div>
 
 <div id="progress-bar"></div>
 
@@ -2997,7 +3046,13 @@ async function checkAuthState() {
       currentUser = await res.json();
       populateHeader();
       loadDocuments();
-      document.body.classList.add('ready');
+      const preloader = document.getElementById('dashboard-preloader');
+      if (preloader) {
+        const hidePreloader = () => { preloader.style.display = 'none'; };
+        preloader.addEventListener('transitionend', hidePreloader, { once: true });
+        preloader.classList.add('fade-out');
+        setTimeout(hidePreloader, 500);
+      }
     } else {
       window.location.replace('/');
     }
