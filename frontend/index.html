@@ -1532,7 +1532,7 @@
       position: fixed;
       inset: 0;
       z-index: 9999;
-      background: var(--surface);
+      background: #0F291E;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -1549,16 +1549,33 @@
       display: flex;
       align-items: center;
       gap: 12px;
+      padding: 16px 26px;
+      border-radius: 16px;
       font-size: 1.5rem;
       font-weight: 800;
-      color: var(--text-1);
+      color: #FFFFFF;
       letter-spacing: -0.025em;
-      animation: preloader-pulse 1.6s ease-in-out infinite;
+      animation: pulse-glow 1.8s ease-in-out infinite;
     }
 
-    @keyframes preloader-pulse {
-      0%, 100% { transform: scale(1); }
-      50%      { transform: scale(1.07); }
+    @keyframes pulse-glow {
+      0%, 100% {
+        transform: scale(1);
+        box-shadow: 0 0 20px rgba(45, 212, 191, 0.25);
+      }
+      50% {
+        transform: scale(1.06);
+        box-shadow: 0 0 38px rgba(45, 212, 191, 0.5);
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      #landing-preloader {
+        transition: none;
+      }
+      .landing-preloader-logo {
+        animation: none;
+      }
     }
   </style>
 </head>
