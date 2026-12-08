@@ -2547,9 +2547,9 @@
     })();
 
     (function () {
-      const flyContainer = document.getElementById('fly-logo-container');
+      const overlay = document.getElementById('transition-overlay');
       const transitionLinks = document.querySelectorAll('#open-dashboard-btn, a[href="/auth/google/login"]');
-      if (!flyContainer || !transitionLinks.length) return;
+      if (!overlay || !transitionLinks.length) return;
 
       transitionLinks.forEach((link) => {
         link.addEventListener('click', (e) => {
@@ -2563,24 +2563,12 @@
           }
 
           const rect = logo.getBoundingClientRect();
-          flyContainer.style.display = 'flex';
-          flyContainer.style.top = rect.top + 'px';
-          flyContainer.style.left = rect.left + 'px';
-          flyContainer.style.width = rect.width + 'px';
-          flyContainer.style.height = rect.height + 'px';
+          overlay.style.display = 'flex';
+          overlay.style.opacity = '1';
+          overlay.style.clipPath = `circle(0px at ${rect.left + rect.width / 2}px ${rect.top + rect.height / 2}px)`;
 
-          gsap.to('#fly-logo-img', {
-            scale: 2,
-            duration: 0.8,
-            ease: 'power3.inOut',
-          });
-
-          gsap.to('#fly-logo-container', {
-            top: 0,
-            left: 0,
-            width: window.innerWidth,
-            height: window.innerHeight,
-            borderRadius: 0,
+          gsap.to('#transition-overlay', {
+            clipPath: 'circle(150% at 50% 50%)',
             duration: 0.8,
             ease: 'power3.inOut',
             onComplete: () => {
@@ -2592,13 +2580,14 @@
     })();
   </script>
 
-  <div id="fly-logo-container" style="display: none; position: fixed; z-index: 9999; background: #1A6B5A; border-radius: 8px; overflow: hidden; align-items: center; justify-content: center;" aria-hidden="true">
-    <img
-      id="fly-logo-img"
-      src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 256 256' fill='none'%3E%3Cpath fill='%23FFFFFF' d='M239.95 158.84 196 65.52V40a12 12 0 0 0-24 0v7.43l-32-14.22-32 14.22V40a12 12 0 0 0-24 0v25.52L40.05 158.84A12 12 0 0 0 40 161a52 52 0 0 0 104 0 12 12 0 0 0-.05-2.16L102.4 76l25.6-11.37L153.6 76l-41.55 82.84A12 12 0 0 0 112 161a52 52 0 0 0 104 0 12 12 0 0 0-.05-2.16ZM68 189a28 28 0 0 1-27.44-22h54.88A28 28 0 0 1 68 189Zm0-46H49.6L68 106.52 86.4 143Zm120 46a28 28 0 0 1-27.44-22h54.88A28 28 0 0 1 188 189Zm-18.4-46L188 106.52 206.4 143Z'/%3E%3C/svg%3E"
-      alt=""
-      style="width: 100px; height: auto;"
-    />
+  <div id="transition-overlay" style="position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: #1A6B5A; z-index: 99999; display: none; opacity: 0; align-items: center; justify-content: center;" aria-hidden="true">
+    <div style="display: flex; align-items: center; gap: 14px; color: #FFFFFF; font-size: 1.75rem; font-weight: 800; letter-spacing: -0.025em;">
+      <svg xmlns="http://www.w3.org/2000/svg" width="44" height="44" viewBox="0 0 256 256" fill="none" aria-hidden="true">
+        <path fill="#FFFFFF"
+          d="M239.95 158.84 196 65.52V40a12 12 0 0 0-24 0v7.43l-32-14.22-32 14.22V40a12 12 0 0 0-24 0v25.52L40.05 158.84A12 12 0 0 0 40 161a52 52 0 0 0 104 0 12 12 0 0 0-.05-2.16L102.4 76l25.6-11.37L153.6 76l-41.55 82.84A12 12 0 0 0 112 161a52 52 0 0 0 104 0 12 12 0 0 0-.05-2.16ZM68 189a28 28 0 0 1-27.44-22h54.88A28 28 0 0 1 68 189Zm0-46H49.6L68 106.52 86.4 143Zm120 46a28 28 0 0 1-27.44-22h54.88A28 28 0 0 1 188 189Zm-18.4-46L188 106.52 206.4 143Z" />
+      </svg>
+      <span>QueryDesk</span>
+    </div>
   </div>
 
 </body>
