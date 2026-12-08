@@ -362,39 +362,48 @@
       text-align: right;
     }
 
-    .hero-masked-title,
-    .hero-masked-text {
+    .hero-text-stack {
       --mouse-x: 50%;
       --mouse-y: 50%;
+      position: relative;
+      display: block;
+      width: 100%;
+    }
+
+    .hero-masked-text {
       font-family: 'Inter', 'Arial Black', system-ui, sans-serif;
-      font-size: clamp(4rem, 15vw, 12rem);
+      font-size: clamp(3rem, 13.5vw, 12rem);
       font-weight: 900;
       line-height: 0.9;
       letter-spacing: -0.045em;
       text-align: center;
       text-transform: uppercase;
       margin: 0;
-      color: transparent;
-      background-image: linear-gradient(
-        130deg,
-        #0F291E 0%,
-        #1A6B5A 22%,
-        #2DD4BF 42%,
-        #D4A373 58%,
-        #4F46E5 78%,
-        #145548 100%
-      );
-      background-size: 200% 200%;
-      background-position: var(--mouse-x) var(--mouse-y);
-      background-clip: text;
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      will-change: transform, opacity, background-position;
+      width: 100%;
     }
 
-    .hero-masked-title span,
-    .hero-masked-text span {
-      display: block;
+    .hero-masked-text.base-text {
+      position: relative;
+      z-index: 1;
+      color: var(--text-1);
+    }
+
+    .hero-masked-text.reveal-text {
+      position: absolute;
+      top: 0;
+      left: 0;
+      z-index: 2;
+      pointer-events: none;
+      color: #FFFFFF;
+      -webkit-text-stroke: 1px rgba(26, 107, 90, 0.25);
+      mask-image: radial-gradient(circle 150px at var(--mouse-x, 50%) var(--mouse-y, 50%), black 0%, transparent 100%);
+      -webkit-mask-image: radial-gradient(circle 150px at var(--mouse-x, 50%) var(--mouse-y, 50%), black 0%, transparent 100%);
+      will-change: mask-image, -webkit-mask-image;
+    }
+
+    [data-theme="dark"] .hero-masked-text.reveal-text {
+      color: #121212;
+      -webkit-text-stroke: 1px rgba(45, 212, 191, 0.35);
     }
 
     @media (max-width: 1024px) {
@@ -418,6 +427,7 @@
     ============================================================ */
     #marquee-section {
       overflow: hidden;
+      width: 100%;
       padding: 20px 0 64px;
       position: relative;
       z-index: 2;
@@ -1351,6 +1361,24 @@
     }
 
     @media (max-width: 768px) {
+      #navbar .container {
+        justify-content: space-between;
+        padding: 0 16px;
+      }
+      .nav-links {
+        display: none;
+      }
+      .nav-user-name {
+        display: none;
+      }
+      .btn-nav-primary {
+        padding: 8px 12px;
+        font-size: 0.875rem;
+        white-space: nowrap;
+      }
+      .hero-duo-wrap {
+        padding: 0 16px;
+      }
       .pricing-modal {
         padding: 28px 20px;
         max-height: 90vh;
@@ -1505,11 +1533,10 @@
         A legal-tech platform built for modern India.
       </p>
 
-      <h1 class="hero-masked-title hero-masked-text">
-        <span>WE WORK</span>
-        <span>ON LEGAL</span>
-        <span>CLARITY.</span>
-      </h1>
+      <div class="hero-text-stack">
+        <h1 class="hero-masked-text base-text">WE WORK<br>ON LEGAL<br>CLARITY.</h1>
+        <h1 class="hero-masked-text reveal-text" aria-hidden="true">WE WORK<br>ON LEGAL<br>CLARITY.</h1>
+      </div>
 
       <p class="hero-side-note right">
         Instant document analysis, AI drafting, and verified lawyer matching.
@@ -2368,7 +2395,7 @@
         if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
         if (typeof gsap === 'undefined') return;
         gsap.fromTo(
-          '.hero-masked-title',
+          '.hero-text-stack',
           { opacity: 0, scale: 0.9 },
           { opacity: 1, scale: 1, duration: 1, ease: 'power3.out' }
         );
@@ -2389,14 +2416,29 @@
     });
 
     (function () {
-      const maskedText = document.querySelector('.hero-masked-text');
-      if (!maskedText || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      const heroSection = document.getElementById('hero');
+      const textStack = document.querySelector('.hero-text-stack');
+      if (!heroSection || !textStack || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
-      window.addEventListener('mousemove', (e) => {
-        const xPct = (e.clientX / window.innerWidth) * 100;
-        const yPct = (e.clientY / window.innerHeight) * 100;
-        maskedText.style.setProperty('--mouse-x', `${xPct.toFixed(2)}%`);
-        maskedText.style.setProperty('--mouse-y', `${yPct.toFixed(2)}%`);
+      let rafId = null;
+      let lastX = 0;
+      let lastY = 0;
+
+      const updateMaskPosition = () => {
+        rafId = null;
+        const rect = textStack.getBoundingClientRect();
+        const x = lastX - rect.left;
+        const y = lastY - rect.top;
+        textStack.style.setProperty('--mouse-x', `${x.toFixed(1)}px`);
+        textStack.style.setProperty('--mouse-y', `${y.toFixed(1)}px`);
+      };
+
+      heroSection.addEventListener('mousemove', (e) => {
+        lastX = e.clientX;
+        lastY = e.clientY;
+        if (!rafId) {
+          rafId = requestAnimationFrame(updateMaskPosition);
+        }
       }, { passive: true });
     })();
   </script>
