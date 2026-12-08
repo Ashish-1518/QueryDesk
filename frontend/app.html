@@ -110,11 +110,16 @@
 
     body {
       font-family: 'Inter', system-ui, -apple-system, sans-serif;
-      background-color: var(--bg);
+      background-color: #1A6B5A;
       color: var(--text-1);
       line-height: 1.6;
       min-height: 100vh;
       margin: 0;
+      transition: background-color 0.5s ease;
+    }
+
+    body.app-loaded {
+      background-color: var(--bg);
     }
 
     a { color: var(--accent); text-decoration: none; }
@@ -2180,65 +2185,13 @@
     }
 
     /* ============================================================
-       DASHBOARD PRELOADER
-    ============================================================ */
-    #dashboard-preloader {
-      position: fixed;
-      inset: 0;
-      z-index: 9999;
-      background: #1A6B5A;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 16px;
-      opacity: 1;
-      transition: opacity 0.6s ease;
-    }
-
-    #dashboard-preloader.fade-out {
-      opacity: 0;
-      pointer-events: none;
-    }
-
-    .dashboard-preloader-logo {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      color: #FFFFFF;
-      font-size: 1.6rem;
-      font-weight: 800;
-      letter-spacing: -0.025em;
-    }
-
-    .dashboard-spinner {
-      width: 28px;
-      height: 28px;
-      border-radius: 50%;
-      border: 2.5px solid rgba(255, 255, 255, 0.3);
-      border-top-color: #FFFFFF;
-      animation: dash-spin 0.8s linear infinite;
-    }
-
-    @keyframes dash-spin {
-      to { transform: rotate(360deg); }
-    }
-
-    .dashboard-preloader-text {
-      font-size: 0.875rem;
-      font-weight: 500;
-      color: rgba(255, 255, 255, 0.85);
-      letter-spacing: 0.01em;
-    }
-
-    /* ============================================================
        DASHBOARD REVEAL, VIEW TRANSITIONS & STAGGERED CARDS
     ============================================================ */
     .dashboard-enter {
       opacity: 0;
       transform: scale(0.98);
-      transition: opacity 0.6s cubic-bezier(0.16, 1, 0.3, 1),
-                  transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+      transition: opacity 0.5s ease,
+                  transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
     }
 
     .dashboard-enter.dashboard-ready {
@@ -2305,18 +2258,6 @@
   </style>
 </head>
 <body>
-
-<div id="dashboard-preloader" role="status" aria-label="Loading your workspace">
-  <div class="dashboard-preloader-logo">
-    <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 256 256" fill="none" aria-hidden="true">
-      <path fill="#FFFFFF"
-        d="M239.95 158.84 196 65.52V40a12 12 0 0 0-24 0v7.43l-32-14.22-32 14.22V40a12 12 0 0 0-24 0v25.52L40.05 158.84A12 12 0 0 0 40 161a52 52 0 0 0 104 0 12 12 0 0 0-.05-2.16L102.4 76l25.6-11.37L153.6 76l-41.55 82.84A12 12 0 0 0 112 161a52 52 0 0 0 104 0 12 12 0 0 0-.05-2.16ZM68 189a28 28 0 0 1-27.44-22h54.88A28 28 0 0 1 68 189Zm0-46H49.6L68 106.52 86.4 143Zm120 46a28 28 0 0 1-27.44-22h54.88A28 28 0 0 1 188 189Zm-18.4-46L188 106.52 206.4 143Z" />
-    </svg>
-    <span>QueryDesk</span>
-  </div>
-  <div class="dashboard-spinner" aria-hidden="true"></div>
-  <p class="dashboard-preloader-text">Loading your workspace...</p>
-</div>
 
 <div id="progress-bar"></div>
 
@@ -3171,24 +3112,11 @@ async function checkAuthState() {
       currentUser = await res.json();
       populateHeader();
       loadDocuments();
-      const preloader = document.getElementById('dashboard-preloader');
       const topNav = document.getElementById('top-nav');
       const mainContent = document.getElementById('main-content');
-      const revealWorkspace = () => {
-        if (topNav) topNav.classList.add('top-nav-ready');
-        if (mainContent) mainContent.classList.add('dashboard-ready');
-      };
-      if (preloader) {
-        const hidePreloader = () => {
-          preloader.style.display = 'none';
-          revealWorkspace();
-        };
-        preloader.addEventListener('transitionend', hidePreloader, { once: true });
-        preloader.classList.add('fade-out');
-        setTimeout(hidePreloader, 650);
-      } else {
-        revealWorkspace();
-      }
+      document.body.classList.add('app-loaded');
+      if (topNav) topNav.classList.add('top-nav-ready');
+      if (mainContent) mainContent.classList.add('dashboard-ready');
     } else {
       window.location.replace('/');
     }
