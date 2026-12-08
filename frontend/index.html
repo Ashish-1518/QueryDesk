@@ -363,8 +363,10 @@
     }
 
     .hero-text-stack {
-      --mouse-x: 50%;
-      --mouse-y: 50%;
+      --x1: 50%;
+      --y1: 50%;
+      --x2: 50%;
+      --y2: 50%;
       position: relative;
       display: block;
       width: 100%;
@@ -394,63 +396,15 @@
       left: 0;
       z-index: 2;
       pointer-events: none;
-      color: transparent;
-      background-image:
-        repeating-linear-gradient(
-          -45deg,
-          rgba(255, 255, 255, 0.08) 0px,
-          rgba(255, 255, 255, 0.08) 2px,
-          transparent 2px,
-          transparent 10px
-        ),
-        linear-gradient(
-          135deg,
-          #1A6B5A 0%,
-          #2DD4BF 35%,
-          #D4A373 68%,
-          #4F46E5 100%
-        );
-      background-size: 100% 100%;
-      background-clip: text;
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      mask-image: linear-gradient(
-        to bottom right,
-        black 0%,
-        black 40%,
-        transparent 60%
-      );
-      -webkit-mask-image: linear-gradient(
-        to bottom right,
-        black 0%,
-        black 40%,
-        transparent 60%
-      );
-      mask-size: 200% 200%;
-      -webkit-mask-size: 200% 200%;
-      mask-position: var(--mouse-x, 50%) var(--mouse-y, 50%);
-      -webkit-mask-position: var(--mouse-x, 50%) var(--mouse-y, 50%);
-      mask-repeat: no-repeat;
-      -webkit-mask-repeat: no-repeat;
-      will-change: mask-position, -webkit-mask-position;
+      background: #1C1C1C;
+      color: #F9F7F4;
+      clip-path: polygon(var(--x1) var(--y1), var(--x2) var(--y1), var(--x2) var(--y2), var(--x1) var(--y2));
+      will-change: clip-path;
     }
 
     [data-theme="dark"] .hero-masked-text.reveal-text {
-      background-image:
-        repeating-linear-gradient(
-          -45deg,
-          rgba(0, 0, 0, 0.12) 0px,
-          rgba(0, 0, 0, 0.12) 2px,
-          transparent 2px,
-          transparent 10px
-        ),
-        linear-gradient(
-          135deg,
-          #2DD4BF 0%,
-          #F9F7F4 42%,
-          #E6D5B8 72%,
-          #14B8A6 100%
-        );
+      background: #F9F7F4;
+      color: #121212;
     }
 
     @media (max-width: 1024px) {
@@ -2471,22 +2425,35 @@
       let lastX = 0;
       let lastY = 0;
 
-      const updateMaskPosition = () => {
+      const updateClipRect = () => {
         rafId = null;
         const rect = textStack.getBoundingClientRect();
-        const xPct = Math.max(0, Math.min(100, ((lastX - rect.left) / rect.width) * 100));
-        const yPct = Math.max(0, Math.min(100, ((lastY - rect.top) / rect.height) * 100));
-        textStack.style.setProperty('--mouse-x', `${xPct.toFixed(2)}%`);
-        textStack.style.setProperty('--mouse-y', `${yPct.toFixed(2)}%`);
+        const mouseX = lastX - rect.left;
+        const mouseY = lastY - rect.top;
+        textStack.style.setProperty('--x1', `${(mouseX - 150).toFixed(1)}px`);
+        textStack.style.setProperty('--y1', `${(mouseY - 100).toFixed(1)}px`);
+        textStack.style.setProperty('--x2', `${(mouseX + 150).toFixed(1)}px`);
+        textStack.style.setProperty('--y2', `${(mouseY + 100).toFixed(1)}px`);
       };
 
       heroSection.addEventListener('mousemove', (e) => {
         lastX = e.clientX;
         lastY = e.clientY;
         if (!rafId) {
-          rafId = requestAnimationFrame(updateMaskPosition);
+          rafId = requestAnimationFrame(updateClipRect);
         }
       }, { passive: true });
+
+      heroSection.addEventListener('mouseleave', () => {
+        if (rafId) {
+          cancelAnimationFrame(rafId);
+          rafId = null;
+        }
+        textStack.style.setProperty('--x1', '50%');
+        textStack.style.setProperty('--y1', '50%');
+        textStack.style.setProperty('--x2', '50%');
+        textStack.style.setProperty('--y2', '50%');
+      });
     })();
   </script>
 
