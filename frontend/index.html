@@ -20,6 +20,9 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
 
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/SplitText.min.js"></script>
+
   <!-- Apply saved theme immediately before paint to prevent flash -->
   <script>
     (function () {
@@ -606,6 +609,41 @@
       font-size: 0.6875rem;
       font-weight: 600;
       color: var(--text-2);
+    }
+
+    /* ============================================================
+       MARQUEE SECTION
+    ============================================================ */
+    #marquee-section {
+      overflow: hidden;
+      padding: 20px 0 64px;
+      position: relative;
+      z-index: 2;
+    }
+
+    .marquee-track {
+      display: flex;
+      width: max-content;
+      animation: marquee 28s linear infinite;
+    }
+
+    .marquee-text {
+      font-size: clamp(1.5rem, 3.2vw, 2.5rem);
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      color: rgba(26, 107, 90, 0.1);
+      white-space: nowrap;
+      user-select: none;
+      padding-right: 48px;
+    }
+
+    [data-theme="dark"] .marquee-text {
+      color: rgba(45, 212, 191, 0.1);
+    }
+
+    @keyframes marquee {
+      from { transform: translateX(0); }
+      to   { transform: translateX(-50%); }
     }
 
     /* ============================================================
@@ -1779,6 +1817,16 @@
   </section>
 
   <!-- ============================================================
+       INFINITE SCROLLING MARQUEE
+  ============================================================ -->
+  <section id="marquee-section" aria-hidden="true">
+    <div class="marquee-track">
+      <span class="marquee-text">CONFIDENTIALITY &bull; LEGAL NOTICES &bull; RENTAL AGREEMENTS &bull; AFFIDAVITS &bull; NDAs &bull; CONTRACT ANALYSIS &bull;</span>
+      <span class="marquee-text">CONFIDENTIALITY &bull; LEGAL NOTICES &bull; RENTAL AGREEMENTS &bull; AFFIDAVITS &bull; NDAs &bull; CONTRACT ANALYSIS &bull;</span>
+    </div>
+  </section>
+
+  <!-- ============================================================
        3. STATS BAR
   ============================================================ -->
   <section id="stats-bar" aria-label="Platform statistics">
@@ -2611,8 +2659,36 @@
 
     window.addEventListener('load', () => {
       const preloader = document.getElementById('landing-preloader');
-      if (!preloader) return;
-      const hidePreloader = () => { preloader.style.display = 'none'; };
+      let heroAnimated = false;
+
+      const runHeroSplitText = () => {
+        if (heroAnimated) return;
+        heroAnimated = true;
+        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+        if (typeof gsap === 'undefined' || typeof SplitText === 'undefined') return;
+        try {
+          if (gsap.registerPlugin) gsap.registerPlugin(SplitText);
+          const split = new SplitText('.hero-title', { type: 'chars, words' });
+          const tl = gsap.timeline();
+          tl.fromTo(
+            split.chars,
+            { opacity: 0, y: 50 },
+            { opacity: 1, y: 0, stagger: 0.02, duration: 0.6, ease: 'back.out(1.5)' }
+          );
+        } catch (err) {
+          console.warn('GSAP SplitText skipped:', err);
+        }
+      };
+
+      if (!preloader) {
+        runHeroSplitText();
+        return;
+      }
+
+      const hidePreloader = () => {
+        preloader.style.display = 'none';
+        runHeroSplitText();
+      };
       preloader.addEventListener('transitionend', hidePreloader, { once: true });
       preloader.classList.add('fade-out');
       setTimeout(hidePreloader, 550);
