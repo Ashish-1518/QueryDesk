@@ -148,6 +148,17 @@
       border-bottom: 1px solid var(--border);
     }
 
+    #top-nav.top-nav-enter {
+      transform: translateY(-100%);
+      opacity: 0;
+      transition: transform 0.55s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.55s ease;
+    }
+
+    #top-nav.top-nav-enter.top-nav-ready {
+      transform: translateY(0);
+      opacity: 1;
+    }
+
     .top-nav-inner {
       max-width: 1200px;
       width: 100%;
@@ -373,7 +384,7 @@
     }
     #upload-label:hover {
       background: var(--accent-h);
-      transform: translateY(-1px);
+      transform: scale(1.02);
       box-shadow: 0 6px 18px rgba(26, 107, 90, 0.3);
     }
     #file-input { display: none; }
@@ -656,7 +667,21 @@
     }
 
     .tab-panel { display: none; }
-    .tab-panel.active { display: block; }
+    .tab-panel.active {
+      display: block;
+      animation: tabFadeSlideUp 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    @keyframes tabFadeSlideUp {
+      from {
+        opacity: 0;
+        transform: translateY(12px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
 
     /* ============================================================
        SHARED FORM CONTROLS & BUTTONS
@@ -717,7 +742,7 @@
     }
     .btn-primary:hover:not(:disabled) {
       background: var(--accent-h);
-      transform: translateY(-1px);
+      transform: scale(1.02);
     }
     .btn-primary:disabled { opacity: .55; cursor: not-allowed; transform: none; }
 
@@ -812,6 +837,16 @@
       display: flex;
       align-items: center;
       gap: 16px;
+      transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+    }
+
+    .stat-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.1);
+    }
+
+    [data-theme="dark"] .stat-card:hover {
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
     }
 
     .stat-icon-circle {
@@ -916,10 +951,13 @@
       gap: 12px;
       padding: 14px 24px;
       border-bottom: 1px solid var(--border-lt);
-      transition: background .12s ease;
+      transition: background .15s ease, padding-left .2s ease;
     }
     .recent-doc-item:last-child { border-bottom: none; }
-    .recent-doc-item:hover { background: var(--bg); }
+    .recent-doc-item:hover {
+      background: var(--bg);
+      padding-left: 32px;
+    }
 
     .recent-doc-icon {
       width: 36px;
@@ -1478,8 +1516,10 @@
       vertical-align: middle;
     }
     .data-table tr:last-child td { border-bottom: none; }
-    .data-table tbody tr { transition: background .1s ease; }
-    .data-table tbody tr:hover td { background: var(--bg); }
+    .data-table tbody td { transition: background .2s ease; }
+    .data-table tbody tr { transition: background .2s ease; }
+    .data-table tbody tr:hover td { background: #F0F7F5; }
+    [data-theme="dark"] .data-table tbody tr:hover td { background: rgba(45, 212, 191, 0.08); }
 
     .btn-profile {
       display: inline-flex;
@@ -1910,7 +1950,7 @@
 
     .btn-upload-new:hover {
       background: var(--accent-h);
-      transform: translateY(-1px);
+      transform: scale(1.02);
     }
 
     [data-theme="dark"] .btn-upload-new {
@@ -2232,10 +2272,16 @@
 
     @media (prefers-reduced-motion: reduce) {
       #dashboard-preloader,
+      #top-nav.top-nav-enter,
+      .tab-panel.active,
       .dashboard-enter,
       .card-reveal {
         transition: none !important;
         animation: none !important;
+      }
+      #top-nav.top-nav-enter {
+        opacity: 1;
+        transform: none;
       }
       .dashboard-enter {
         opacity: 1;
@@ -2264,7 +2310,7 @@
 <!-- ============================================================
      1. TOP NAVIGATION BAR
 ============================================================ -->
-<header id="top-nav">
+<header id="top-nav" class="top-nav-enter">
   <div class="top-nav-inner">
 
     <!-- Left: Logo + Mobile Menu Toggle -->
@@ -3113,17 +3159,22 @@ async function checkAuthState() {
       populateHeader();
       loadDocuments();
       const preloader = document.getElementById('dashboard-preloader');
+      const topNav = document.getElementById('top-nav');
       const mainContent = document.getElementById('main-content');
+      const revealWorkspace = () => {
+        if (topNav) topNav.classList.add('top-nav-ready');
+        if (mainContent) mainContent.classList.add('dashboard-ready');
+      };
       if (preloader) {
         const hidePreloader = () => {
           preloader.style.display = 'none';
-          if (mainContent) mainContent.classList.add('dashboard-ready');
+          revealWorkspace();
         };
         preloader.addEventListener('transitionend', hidePreloader, { once: true });
         preloader.classList.add('fade-out');
         setTimeout(hidePreloader, 500);
-      } else if (mainContent) {
-        mainContent.classList.add('dashboard-ready');
+      } else {
+        revealWorkspace();
       }
     } else {
       window.location.replace('/');
@@ -3634,6 +3685,19 @@ function switchTab(tabName) {
   } else {
     updateTabDOM();
   }
+
+  if (tabName === 'overview' && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const statCards = document.querySelectorAll('#tab-overview .stat-card');
+    statCards.forEach((card, index) => {
+      card.classList.remove('visible');
+      card.style.transitionDelay = (index * 100) + 'ms';
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          card.classList.add('visible');
+        });
+      });
+    });
+  }
 }
 
 // ---- Staggered Card Reveal (Overview) -------------------------------------
@@ -3723,6 +3787,10 @@ function initCharts(rangeKey = currentRange) {
   const commonOptions = {
     responsive: true,
     maintainAspectRatio: false,
+    animation: {
+      duration: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 1500,
+      easing: 'easeOutQuart',
+    },
     plugins: {
       legend: { display: false },
       tooltip: {
