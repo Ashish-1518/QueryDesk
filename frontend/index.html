@@ -362,7 +362,10 @@
       text-align: right;
     }
 
-    .hero-masked-title {
+    .hero-masked-title,
+    .hero-masked-text {
+      --mouse-x: 50%;
+      --mouse-y: 50%;
       font-family: 'Inter', 'Arial Black', system-ui, sans-serif;
       font-size: clamp(4rem, 15vw, 12rem);
       font-weight: 900;
@@ -381,22 +384,17 @@
         #4F46E5 78%,
         #145548 100%
       );
-      background-size: 220% 220%;
-      background-position: 0% 0%;
+      background-size: 200% 200%;
+      background-position: var(--mouse-x) var(--mouse-y);
       background-clip: text;
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
-      animation: maskPan 14s ease-in-out infinite alternate;
       will-change: transform, opacity, background-position;
     }
 
-    .hero-masked-title span {
+    .hero-masked-title span,
+    .hero-masked-text span {
       display: block;
-    }
-
-    @keyframes maskPan {
-      0%   { background-position: 0% 0%; }
-      100% { background-position: 100% 100%; }
     }
 
     @media (max-width: 1024px) {
@@ -1507,7 +1505,7 @@
         A legal-tech platform built for modern India.
       </p>
 
-      <h1 class="hero-masked-title">
+      <h1 class="hero-masked-title hero-masked-text">
         <span>WE WORK</span>
         <span>ON LEGAL</span>
         <span>CLARITY.</span>
@@ -2389,6 +2387,18 @@
       preloader.classList.add('fade-out');
       setTimeout(hidePreloader, 550);
     });
+
+    (function () {
+      const maskedText = document.querySelector('.hero-masked-text');
+      if (!maskedText || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+      window.addEventListener('mousemove', (e) => {
+        const xPct = (e.clientX / window.innerWidth) * 100;
+        const yPct = (e.clientY / window.innerHeight) * 100;
+        maskedText.style.setProperty('--mouse-x', `${xPct.toFixed(2)}%`);
+        maskedText.style.setProperty('--mouse-y', `${yPct.toFixed(2)}%`);
+      }, { passive: true });
+    })();
   </script>
 
 </body>
