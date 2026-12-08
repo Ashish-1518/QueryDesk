@@ -1488,19 +1488,18 @@
     }
 
     /* ============================================================
-       PAGE TRANSITION OVERLAY (TO DASHBOARD)
+       PAGE TRANSITION OVERLAY (CLIP-PATH EXPAND)
     ============================================================ */
-    #page-transition-overlay {
+    #page-transition {
       position: fixed;
       inset: 0;
-      background: var(--accent);
+      background: #1A6B5A;
       z-index: 9999;
       display: flex;
       align-items: center;
       justify-content: center;
-      opacity: 0;
+      clip-path: circle(0% at 0% 0%);
       pointer-events: none;
-      transition: opacity 0.4s ease;
     }
 
     .transition-logo {
@@ -1511,12 +1510,6 @@
       font-size: 1.6rem;
       font-weight: 800;
       letter-spacing: -0.025em;
-      transform: scale(0.92);
-      transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
-    }
-
-    #page-transition-overlay.active .transition-logo {
-      transform: scale(1.06);
     }
   </style>
 </head>
@@ -2549,23 +2542,33 @@
     })();
 
     (function () {
-      const openDashBtn = document.getElementById('open-dashboard-btn');
-      const overlay = document.getElementById('page-transition-overlay');
-      if (!openDashBtn || !overlay) return;
+      const overlay = document.getElementById('page-transition');
+      const transitionLinks = document.querySelectorAll('#open-dashboard-btn, a[href="/auth/google/login"]');
+      if (!overlay || !transitionLinks.length) return;
 
-      openDashBtn.addEventListener('click', (e) => {
-        e.preventDefault();
-        overlay.style.pointerEvents = 'auto';
-        overlay.style.opacity = '1';
-        overlay.classList.add('active');
-        setTimeout(() => {
-          window.location.href = '/app';
-        }, 400);
+      transitionLinks.forEach((link) => {
+        link.addEventListener('click', (e) => {
+          e.preventDefault();
+          const targetUrl = link.getAttribute('href') || '/app';
+          if (window.matchMedia('(prefers-reduced-motion: reduce)').matches || typeof gsap === 'undefined') {
+            window.location.href = targetUrl;
+            return;
+          }
+          overlay.style.pointerEvents = 'auto';
+          gsap.to('#page-transition', {
+            clipPath: 'circle(150% at 0% 0%)',
+            duration: 0.8,
+            ease: 'power2.inOut',
+            onComplete: () => {
+              window.location.href = targetUrl;
+            },
+          });
+        });
       });
     })();
   </script>
 
-  <div id="page-transition-overlay" aria-hidden="true">
+  <div id="page-transition" aria-hidden="true">
     <div class="transition-logo">
       <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 256 256" fill="none" aria-hidden="true">
         <path fill="#FFFFFF"
